@@ -25006,8 +25006,32 @@
 		(layer "Edge.Cuts")
 		(uuid "72725856-02b3-4528-b921-341c401b4b78")
 	)
+	(gr_text "github.com/waynechen16/fv1-fx-adv"
+		(at 115.5 131.35 0)
+		(layer "B.SilkS")
+		(uuid "0d68f246-96b8-46bc-9ce7-357a15c6f319")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "CERN-OHL-S-2.0"
+		(at 127 151.35 0)
+		(layer "B.SilkS")
+		(uuid "3316e579-c7c4-4432-81aa-7cb8209790a5")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
 	(gr_text "FV-1 FX Adv  FRONT  rev0"
-		(at 113.5 131.1 0)
+		(at 113.5 135.85 0)
 		(layer "B.SilkS")
 		(uuid "e3217b37-633a-4e76-a5a0-8eea81f1c359")
 		(effects

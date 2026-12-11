@@ -1,4 +1,8 @@
-"""FV1_Panel.kicad_pcb: 10HP front panel made as a 1.6 mm FR4 PCB (black mask, white silk).
+"""Panel geometry (PARTS, holes, display window, USB slot, rack slots) for every panel script, and the first plain panel.
+
+Since 2026-12-11 the panel that is made is FV1_Panel.kicad_pcb from tools/gen_panel_score.py, which reads the geometry
+below. Run on its own, this script writes the earlier plain version (black mask, white stroke-font silk, no art) to
+FV1_Panel_plain.kicad_pcb, as a fallback.
 
 Run with KiCad's Python:  KPY tools/gen_panel.py
 Same page coordinates as FV1_Front / FV1_Main: panel top-left = (98.25, 39.75), i.e. front board (100, 50) - (1.75, 10.25).
@@ -10,7 +14,7 @@ import math, os
 import pcbnew
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, "..", "FV1_Panel.kicad_pcb")
+OUT = os.path.join(HERE, "..", "FV1_Panel_plain.kicad_pcb")
 OX, OY = 98.25, 39.75
 PW, PH = 50.5, 128.5
 MM = pcbnew.FromMM
