@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="314" height="584" viewBox="-14 -8 78.5 146" font-family="Helvetica,Arial">
+<rect x="-14" y="-8" width="78.5" height="146" fill="white"/>
+<text x="25.25" y="-3" font-size="3.2" text-anchor="middle" font-weight="bold">10HP (50.5 mm)</text>
+<rect x="0" y="0" width="50.50" height="128.5" fill="#d9d9d9" stroke="#222" stroke-width="0.3"/>
+<rect x="0" y="0" width="50.50" height="10" fill="#c4c4c4"/><rect x="0" y="118.5" width="50.50" height="10" fill="#c4c4c4"/>
+<rect x="1.75" y="10.25" width="47.00" height="108.00" fill="none" stroke="#2a7" stroke-width="0.3" stroke-dasharray="1.2 0.8"/>
+<ellipse cx="7.50" cy="3.00" rx="2.2" ry="1.6" fill="white" stroke="#222" stroke-width="0.25"/>
+<ellipse cx="7.50" cy="125.50" rx="2.2" ry="1.6" fill="white" stroke="#222" stroke-width="0.25"/>
+<ellipse cx="43.06" cy="3.00" rx="2.2" ry="1.6" fill="white" stroke="#222" stroke-width="0.25"/>
+<ellipse cx="43.06" cy="125.50" rx="2.2" ry="1.6" fill="white" stroke="#222" stroke-width="0.25"/>
+<rect x="2.50" y="11.00" width="35.00" height="58.00" fill="none" stroke="#888" stroke-width="0.3" stroke-dasharray="0.8 0.6"/>
+<rect x="4.70" y="15.00" width="30.60" height="40.80" rx="0.6" fill="#111"/>
+<text x="20.00" y="35.40" font-size="2.6" fill="#7cf" text-anchor="middle">2.0" 240x320</text>
+<circle cx="43.60" cy="18.50" r="4.00" fill="#bbb" stroke="#333" stroke-width="0.3"/>
+<circle cx="43.60" cy="18.50" r="1.9" fill="#111"/>
+<text x="43.60" y="13.70" font-size="2.1" text-anchor="middle">IN L</text>
+<circle cx="43.60" cy="32.50" r="4.00" fill="#bbb" stroke="#333" stroke-width="0.3"/>
+<circle cx="43.60" cy="32.50" r="1.9" fill="#111"/>
+<text x="43.60" y="27.70" font-size="2.1" text-anchor="middle">IN R</text>
+<circle cx="43.60" cy="46.50" r="4.00" fill="#bbb" stroke="#333" stroke-width="0.3"/>
+<circle cx="43.60" cy="46.50" r="1.9" fill="#111"/>
+<text x="43.60" y="41.70" font-size="2.1" text-anchor="middle">OUT L</text>
+<circle cx="43.60" cy="60.50" r="4.00" fill="#bbb" stroke="#333" stroke-width="0.3"/>
+<circle cx="43.60" cy="60.50" r="1.9" fill="#111"/>
+<text x="43.60" y="55.70" font-size="2.1" text-anchor="middle">OUT R</text>
+<circle cx="43.60" cy="74.50" r="4.00" fill="#bbb" stroke="#333" stroke-width="0.3"/>
+<circle cx="43.60" cy="74.50" r="1.9" fill="#111"/>
+<text x="43.60" y="69.70" font-size="2.1" text-anchor="middle">PROG</text>
+<rect x="15.90" y="70.30" width="9.2" height="3.6" rx="1.6" fill="#111"/>
+<text x="20.50" y="69.50" font-size="2.1" text-anchor="middle">USB</text>
+<circle cx="6.00" cy="73.00" r="1.6" fill="#fc3" stroke="#333" stroke-width="0.25"/>
+<text x="6.00" y="70.60" font-size="2.1" text-anchor="middle">TRIG</text>
+<circle cx="30.00" cy="73.00" r="1.6" fill="#e33" stroke="#333" stroke-width="0.25"/>
+<text x="30.00" y="70.60" font-size="2.1" text-anchor="middle">CLIP</text>
+<circle cx="10.65" cy="82.00" r="5.00" fill="#333" stroke="#000" stroke-width="0.3"/>
+<line x1="10.65" y1="77.80" x2="10.65" y2="79.50" stroke="white" stroke-width="0.5"/>
+<text x="10.65" y="76.20" font-size="2.1" text-anchor="middle">POT1</text>
+<circle cx="22.40" cy="82.00" r="5.00" fill="#333" stroke="#000" stroke-width="0.3"/>
+<line x1="22.40" y1="77.80" x2="22.40" y2="79.50" stroke="white" stroke-width="0.5"/>
+<text x="22.40" y="76.20" font-size="2.1" text-anchor="middle">POT2</text>
+<circle cx="34.10" cy="82.00" r="5.00" fill="#333" stroke="#000" stroke-width="0.3"/>
+<line x1="34.10" y1="77.80" x2="34.10" y2="79.50" stroke="white" stroke-width="0.5"/>
+<text x="34.10" y="76.20" font-size="2.1" text-anchor="middle">POT3</text>
+<circle cx="10.75" cy="96.50" r="6.00" fill="#333" stroke="#000" stroke-width="0.3"/>
+<line x1="10.75" y1="91.30" x2="10.75" y2="93.50" stroke="white" stroke-width="0.5"/>
+<text x="10.75" y="89.70" font-size="2.1" text-anchor="middle">SELECT</text>
+<circle cx="25.00" cy="96.50" r="2.50" fill="#444" stroke="#111" stroke-width="0.3"/>
+<text x="25.00" y="93.20" font-size="2.1" text-anchor="middle">BANK</text>
+<circle cx="43.00" cy="96.50" r="6.00" fill="#333" stroke="#000" stroke-width="0.3"/>
+<line x1="43.00" y1="91.30" x2="43.00" y2="93.50" stroke="white" stroke-width="0.5"/>
+<text x="43.00" y="89.70" font-size="2.1" text-anchor="middle">DRY/WET</text>
+<circle cx="7.50" cy="111.75" r="4.00" fill="#bbb" stroke="#333" stroke-width="0.3"/>
+<circle cx="7.50" cy="111.75" r="1.9" fill="#111"/>
+<text x="7.50" y="106.95" font-size="2.1" text-anchor="middle">CV1</text>
+<circle cx="19.30" cy="111.75" r="4.00" fill="#bbb" stroke="#333" stroke-width="0.3"/>
+<circle cx="19.30" cy="111.75" r="1.9" fill="#111"/>
+<text x="19.30" y="106.95" font-size="2.1" text-anchor="middle">CV2</text>
+<circle cx="31.10" cy="111.75" r="4.00" fill="#bbb" stroke="#333" stroke-width="0.3"/>
+<circle cx="31.10" cy="111.75" r="1.9" fill="#111"/>
+<text x="31.10" y="106.95" font-size="2.1" text-anchor="middle">CV3</text>
+<circle cx="42.90" cy="111.75" r="4.00" fill="#bbb" stroke="#333" stroke-width="0.3"/>
+<circle cx="42.90" cy="111.75" r="1.9" fill="#111"/>
+<text x="42.90" y="106.95" font-size="2.1" text-anchor="middle">TRIG</text>
+<text x="25.25" y="134" font-size="2.2" text-anchor="middle" fill="#2a7">PCB 47 x 108 mm (dashed)</text>
+</svg>

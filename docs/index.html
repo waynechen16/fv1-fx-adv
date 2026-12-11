@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FV-1 FX Adv 設計研究</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an engineering design review, dense and exact
+   IDEA a mechanical drawing sheet for a Eurorack front panel
+   PICTURE the 12HP panel drawn to scale in mm, behind-panel bodies and the 100 mm PCB band overlaid
+   COLOUR white ground, near-black ink, anodised-aluminium grey panel, solder-mask green PCB, vermilion for limits
+   TYPE Inter Tight for figures and labels + Noto Sans TC for text
+   LAYOUT laptop: verdict + figures left, panel drawing right; phone: title, drawing, figures */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121416);--ink:light-dark(#16181b,#e8eaed);--mute:light-dark(#5b6168,#9aa1a9);--rule:light-dark(#dde0e3,#2c3035);--panel:light-dark(#c9cdd2,#3b4046);--panelEdge:light-dark(#9aa0a7,#5a6168);--pcb:light-dark(#2f7d52,#4fae7a);--red:light-dark(#e2401f,#ff6a4a);--hole:light-dark(#1d2024,#0b0c0d);--soft:light-dark(#f3f5f6,#1a1d20)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","Inter Tight",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:700 clamp(32px,4.4vw,48px)/1.08 "Inter Tight","Noto Sans TC",sans-serif;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
+h2{font:700 26px/1.2 "Inter Tight","Noto Sans TC",sans-serif;letter-spacing:-.01em;margin:0 0 12px;text-wrap:balance}
+h3{font:600 18px/1.3 "Inter Tight","Noto Sans TC",sans-serif;margin:22px 0 8px}
+p{margin:0 0 12px;max-width:72ch}
+.lead{font-size:17px}
+.mute{color:var(--mute)}
+.small{font-size:14px}
+.first{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:start}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);margin:18px 0}
+.figs div{background:var(--bg);padding:12px 14px}
+.figs b{display:block;font:700 clamp(24px,3vw,32px)/1.1 "Inter Tight",sans-serif;white-space:nowrap}
+.figs span{font-size:14px;color:var(--mute)}
+.drawing{background:var(--soft);border:1px solid var(--rule);padding:12px}
+.drawing svg{display:block;width:100%;height:auto;max-height:78vh}
+.tog{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;margin-top:10px}
+.tog label{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
+.tog input{width:20px;height:20px;accent-color:var(--pcb)}
+.nav{display:flex;gap:6px 18px;flex-wrap:wrap;font-size:14px;border-block:1px solid var(--rule);padding:10px max(5vw,16px)}
+.nav a{color:var(--ink);text-decoration:none;flex:none;padding:6px 0}
+.nav a:hover{text-decoration:underline}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;font-family:"Inter Tight","Noto Sans TC",sans-serif;background:var(--soft)}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.k{white-space:nowrap}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px)}
+.pick{outline:2px solid var(--pcb);outline-offset:-2px}
+.tag{display:inline-block;font-size:13px;padding:1px 8px;border-radius:3px;background:var(--pcb);color:#fff;white-space:nowrap}
+.risk{border-left:3px solid var(--red);padding:2px 0 2px 14px;margin:0 0 14px}
+code{font-size:14px;overflow-wrap:anywhere;background:var(--soft);padding:1px 5px;border-radius:3px}
+figure{margin:0}
+figcaption{font-size:14px;color:var(--mute);margin-top:8px}
+svg text{font-family:"Inter Tight","Noto Sans TC",sans-serif}
+.diag{color:var(--ink)}
+.diag svg{width:100%;height:auto;display:block}
+ul{margin:0 0 12px;padding-left:1.2em}
+li{margin:4px 0;max-width:72ch}
+footer{border-top:1px solid var(--rule)}
+@media(max-width:900px){.first,.two{grid-template-columns:minmax(0,1fr)}.drawing svg{max-height:none}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left;flex:none;max-width:45%}}
+</style>
+</head>
+<body>
+
+<section class="band">
+<div class="wrap first">
+  <div>
+    <h1>FV‑1 FX Adv：10HP 立體聲，<span style="white-space:nowrap">程式庫放大到 16 MB</span></h1>
+    <p class="lead">依 Hagiwo 2021 年的 FV-1 多效果模組重畫線路並升級。12/06 起改為 <b>10HP</b>：2.0″ 螢幕直放，上下各一排 4 個插孔，用插孔螺帽把前板固定在面板上；電位器改 RV09。主板 47 × 108 mm，前板 48.6 × 108 mm（右側多 1.6 mm）。12/11 依旺泓 2.0″ 模組（36.0 × 63.2 mm）圖面改版：模組倒裝、排針仍在下緣，右欄右移 1.6 mm，USB‑C 與兩顆 LED 移到右欄下方。</p>
+    <div class="figs">
+      <div><b>10HP</b><span>50.5 × 128.5 mm 面板</span></div>
+      <div><b>108 mm</b><span>PCB 高度（47 mm 寬）</span></div>
+      <div><b>16 MB</b><span>QSPI 程式庫（原版 2×4 KB）</span></div>
+      <div><b>≈125 mA</b><span>+12V 估算；−12V 約 10 mA</span></div>
+    </div>
+    <p>主要改變：</p>
+    <ul>
+      <li><b>記憶體</b>：RP2350 以 <b>PIO</b> 實作 I²C target 模擬 FV‑1 的 EEPROM（位址 0x50，SCL 約 250 kHz、不可 clock stretching），程式存在 16 MB flash；換程式只需寫入 RAM 槽位再切 S0–S2。24LC32A 位置保留（DNP），A0 已接 GPIO29，可直接切成備案 B。</li>
+      <li><b>面板 USB‑C</b>：韌體（UF2）與程式庫（USB 隨身碟模式拖放 .hex/.bin）。VBUS 經二極體 OR 接到 5V，不會倒灌機箱。</li>
+      <li><b>類比</b>：改 ±12V 立體聲 I/O；POT 與 CV 以被動加總、BAT54S 箝位後直接進 FV‑1 POT0–2，不再用 5V PWM。</li>
+    </ul>
+    <p class="small mute">KiCad 專案分兩片板：<code>kicad/FV1_Front.kicad_pro</code>（前板）與 <code>kicad/FV1_Main.kicad_pro</code>（主板），兩者 ERC 都是 0 錯誤 0 警告；PDF：<code>docs/FV1_Front_schematic.pdf</code>、<code>docs/FV1_Main_schematic.pdf</code>；產生器：<code>kicad/tools/gen_schematic.py</code>、<code>gen_pcb_front.py</code>。</p>
+  </div>
+  <figure class="drawing">
+    <svg id="panel" viewBox="-14 -9 90 147" role="img" aria-label="10HP panel layout drawn to scale with the 108 mm PCB band and rail zones"></svg>
+    <div class="tog">
+      <label><input type="checkbox" id="tBehind" checked>面板後方零件本體</label>
+      <label><input type="checkbox" id="tPcb" checked>PCB 108 mm 範圍</label>
+      <label><input type="checkbox" id="tDim" checked>尺寸</label>
+    </div>
+    <figcaption>面板正視圖，1:1 mm 比例。斜線區為軌道區；綠色虛線為 108 mm PCB；灰色虛線為面板後方的本體：直放的顯示模組與其排針、編碼器，以及前板背面的 RP2350 模組與板間座。</figcaption>
+  </figure>
+</div>
+</section>
+
+<nav class="nav scroll" aria-label="章節">
+  <a href="#study">原版線路研究</a><a href="#arch">升級架構</a><a href="#sch">線路圖內容</a><a href="#panel-plan">面板配置</a><a href="#height">尺寸</a><a href="#pcb-front">前板 PCB</a><a href="#pcb-main">主板 PCB</a><a href="#assembly">面板 PCB／組合 3D</a><a href="#bom">打樣與 BOM</a><a href="#memory">記憶體方案</a><a href="#i2c">I²C 時序</a><a href="#display">顯示器</a><a href="#usb">面板 USB</a><a href="#risks">待驗證</a>
+</nav>
+
+<section class="band" id="study">
+<div class="wrap">
+  <h2>原版是 Arduino Nano + FV‑1 + 兩顆 EEPROM 的單電源設計，有三處超出 FV‑1 規格</h2>
+  <p>來源：Hagiwo「FV‑1 DSP multi‑effect」（note.com/solder_state，2021‑09‑28）手繪線路圖，以及 Spin FV‑1 datasheet（SPN1001‑DS‑170829）。12HP、單聲道、5V USB 或 9–12V 供電、23 種效果（ROM 7 + EEPROM 8 + 8）。</p>
+  <div class="scroll">
+  <table class="stack">
+    <thead><tr><th>區塊</th><th>Hagiwo 原設計</th><th>問題</th><th>本設計</th></tr></thead>
+    <tbody>
+      <tr><td>電源</td><td>9–12V 或 USB 5V 以開關選擇 → LM2940T‑33 直降 3.3V；47k/47k 產生 Vin/2 偏壓</td><td>12V→3.3V 在 LDO 約耗 1 W；開關選錯會傷 USB</td><td>Eurorack 10p，SS14 防反接，L78M05 → 二極體 OR → 兩顆 AP2112K‑3.3（FV‑1 專用 / 數位）</td></tr>
+      <tr><td>音訊輸入</td><td>1M 對地、4.7µF、100k、TL072 反相放大（100k 半可變回授），單電源 Vin/2</td><td>單電源只能處理約 ±5V；單聲道</td><td>±12V TL074 反相放大，增益 0.22–1.22 可調；R 輸入 normal 到 L；datasheet 建議的 1k + 1nF C0G</td></tr>
+      <tr><td>DRY/WET</td><td>50k 電位器兩端各串 10k，接 TL072 反相輸出級（100k 半可變）</td><td>—</td><td>雙聯 B50k 線性交叉淡化 → 緩衝 → ×3.3 輸出（3 Vpp → 10 Vpp），~22 kHz 低通</td></tr>
+      <tr><td>POT0–2</td><td>Nano D11/D10/D3 Fast PWM → 22k + 0.22µF → FV‑1；POT 與 CV 在程式內相加，<code>map(x,0,1023,0,150)</code></td><td>兩路相加最大 2046，<code>map()</code> 不限幅，PWM 可超過 150 → 超過 FV‑1 的 AVDD+0.5 V 上限</td><td>被動 100k/100k 加總 + BAT54S 箝位到 3.3VA，直接進 POT 腳（10 MΩ 輸入）；RP2350 ADC 只做顯示</td></tr>
+      <tr><td>CV 輸入</td><td>1k + BAT43 ×2 箝位到 5V/GND，100k 下拉，10nF → A3/A6/A7</td><td>僅 0–5V</td><td>0–5V 約掃 76% 行程，負電壓可往下拉；PROG CV、TRIG 新增</td></tr>
+      <tr><td>程式選擇</td><td>D7/D6/D5 → 22k/33k 分壓 → S0/S1/S2；D13 → T0</td><td>可用，但 5V 邏輯經分壓</td><td>RP2350 3.3V 直驅，100k 下拉確保開機時為 ROM 程式 0</td></tr>
+      <tr><td>EEPROM</td><td>24FC64 ×2，A1/A2 接地，A0 由 D8/D9 經 10k 驅動：哪顆 A0=0 就回應 0x50</td><td>5V 經 10k 灌入 3.3V 晶片的保護二極體；容量只有 16 組，需外部燒錄器</td><td>RP2350 模擬 EEPROM，16 MB 程式庫，USB 拖放更新</td></tr>
+      <tr><td>FV‑1 周邊</td><td>REFP 100Ω + 1µF；MID 0.1µF；FC‑135 32.768 kHz + 15pF；T1 接地</td><td>—</td><td>相同，MID 改 10µF + 100n；CLIP 腳接 RP2350 驅動面板 LED</td></tr>
+      <tr><td>UI</td><td>SSD1306 0.96″，編碼器（D2/D4），按鈕 D12 換 bank</td><td>—</td><td>SPI 彩色顯示器（建議 2.0″ IPS 240×320），EC11 帶按壓，BANK 按鈕，CLIP / TRIG LED</td></tr>
+    </tbody>
+  </table>
+  </div>
+</div>
+</section>
+
+<section class="band" id="arch" style="background:var(--soft)">
+<div class="wrap">
+  <h2>升級架構：音訊走類比路徑，RP2350 只負責選程式、供應程式碼與介面</h2>
+  <figure class="diag">
+    <svg viewBox="0 0 1000 430" role="img" aria-label="Signal flow: stereo audio passes through input amps, FV-1, dry/wet crossfade and output amps; RP2350 drives program select and serves the EEPROM bus">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+      <g fill="none" stroke="currentColor" stroke-width="1.5">
+        <rect x="20" y="40" width="110" height="70" rx="4"/>
+        <rect x="190" y="40" width="140" height="70" rx="4"/>
+        <rect x="400" y="20" width="190" height="150" rx="4" stroke="var(--pcb)" stroke-width="2.5"/>
+        <rect x="650" y="40" width="130" height="70" rx="4"/>
+        <rect x="830" y="40" width="150" height="70" rx="4"/>
+        <rect x="190" y="250" width="140" height="80" rx="4"/>
+        <rect x="400" y="250" width="190" height="150" rx="4" stroke="var(--red)" stroke-width="2.5"/>
+        <rect x="650" y="250" width="130" height="60" rx="4"/>
+        <rect x="650" y="330" width="130" height="60" rx="4"/>
+        <rect x="20" y="250" width="110" height="80" rx="4"/>
+        <rect x="830" y="250" width="150" height="140" rx="4"/>
+        <path d="M130 75H186" marker-end="url(#ar)"/>
+        <path d="M330 75H396" marker-end="url(#ar)"/>
+        <path d="M590 75H646" marker-end="url(#ar)"/>
+        <path d="M780 75H826" marker-end="url(#ar)"/>
+        <path d="M260 40V10H715V36" marker-end="url(#ar)" stroke-dasharray="5 4"/>
+        <path d="M130 290H186" marker-end="url(#ar)"/>
+        <path d="M330 280H360V140H396" marker-end="url(#ar)"/>
+        <path d="M330 310H372V330" />
+        <path d="M372 330H396" marker-end="url(#ar)"/>
+        <path d="M470 250V174" marker-end="url(#ar)"/>
+        <path d="M530 174V246" marker-end="url(#ar)" marker-start="url(#ar)"/>
+        <path d="M590 280H646" marker-end="url(#ar)" marker-start="url(#ar)"/>
+        <path d="M590 360H646" marker-end="url(#ar)" marker-start="url(#ar)"/>
+        <path d="M826 320H594" marker-end="url(#ar)"/>
+      </g>
+      <g fill="currentColor" font-size="15" text-anchor="middle">
+        <text x="75" y="72" font-weight="700">IN L / R</text><text x="75" y="92" font-size="13">R normal → L</text>
+        <text x="260" y="72" font-weight="700">輸入放大</text><text x="260" y="92" font-size="13">TL074 ×0.22–1.22</text>
+        <text x="495" y="55" font-weight="700" font-size="18">FV‑1</text><text x="495" y="78" font-size="13">LIN/RIN → LOUT/ROUT</text><text x="495" y="98" font-size="13">32.768 kHz</text><text x="495" y="118" font-size="13">POT0–2 · S0–S2 · T0</text><text x="495" y="138" font-size="13">SCK/SDA (master)</text>
+        <text x="715" y="72" font-weight="700">DRY/WET</text><text x="715" y="92" font-size="13">雙聯 B50k</text>
+        <text x="905" y="72" font-weight="700">輸出 ×3.3</text><text x="905" y="92" font-size="13">TL072 → OUT L/R</text>
+        <text x="490" y="24" font-size="13">dry（未經處理）</text>
+        <text x="260" y="282" font-weight="700">POT1–3 + CV1–3</text><text x="260" y="302" font-size="13">100k/100k 被動加總</text><text x="260" y="320" font-size="13">BAT54S 箝位 0–3.3V</text>
+        <text x="75" y="282" font-weight="700">旋鈕 / 插孔</text><text x="75" y="302" font-size="13">面板</text>
+        <text x="495" y="285" font-weight="700" font-size="18">RP2350B</text><text x="495" y="308" font-size="13">PIO I²C target 0x50</text><text x="495" y="328" font-size="13">ADC：POT、PCV、音訊 ×4</text><text x="495" y="348" font-size="13">GPIO：S0–S2、T0、CLIP</text><text x="495" y="368" font-size="13">USB MSC + UF2</text>
+        <text x="715" y="276" font-weight="700">16 MB flash</text><text x="715" y="296" font-size="13">模組上 QSPI</text>
+        <text x="715" y="356" font-weight="700">面板 USB‑C</text><text x="715" y="376" font-size="13">USBLC6 ESD</text>
+        <text x="905" y="282" font-weight="700">介面</text><text x="905" y="304" font-size="13">2.0″ IPS（SPI）</text><text x="905" y="324" font-size="13">EC11 編碼器</text><text x="905" y="344" font-size="13">BANK、PROG CV、TRIG</text><text x="905" y="364" font-size="13">CLIP / TRIG LED</text>
+        <text x="372" y="128" font-size="12" text-anchor="end">POT0–2</text>
+        <text x="458" y="215" font-size="12" text-anchor="end">S0–S2, T0</text>
+        <text x="542" y="215" font-size="12" text-anchor="start">程式碼 (I²C)</text>
+      </g>
+    </svg>
+    <figcaption>綠框 FV‑1 在 3.3VA 專用 LDO；紅框 RP2350 在數位 3.3V。FV‑1 仍是 I²C master，向 0x50 讀取 512 bytes；RP2350 扮演那顆 EEPROM。</figcaption>
+  </figure>
+</div>
+</section>
+
+<section class="band" id="sch">
+<div class="wrap two">
+  <div>
+    <h2>線路圖分成前板、主板兩個專案，板間 25 條網路由產生器自動核對</h2>
+    <p>以 Python 產生器輸出兩個 KiCad 10 階層式專案（前板 111、主板 91 個符號位置），跨板網路必須剛好等於板間座的腳位清單，否則產生器直接報錯。前板被動元件一律 0805，方便手焊。每個標籤都落在腳位端點；匯出網表確認沒有只連一腳的網路，ERC 0 錯誤 0 警告。FV‑1 符號依 datasheet 腳位表自建（<code>FV1_Adv.kicad_sym</code>）。</p>
+    <div class="scroll"><table>
+      <thead><tr><th>板 / 子圖</th><th>內容</th></tr></thead>
+      <tbody>
+        <tr><td class="k">主板 POWER</td><td>Eurorack 2×5、SS14 防反接、L78M05、5V 二極體 OR（機箱 / VBUS）、AP2112K‑3.3（FV‑1 專用；數位 3.3V 由模組 LDO 提供）</td></tr>
+        <tr><td class="k">主板 FV1</td><td>FV‑1、去耦、REFP/MID、32.768 kHz（CL 12.5 pF）、T0/S0–S2 下拉、CLIP 上拉、S0–S2／T0／CLIP 各串 1k（兩組 3.3V 上電順序不同時限流）、EEPROM I²C 2.2k 上拉 ×2（必焊）、24LC32A（DNP）</td></tr>
+        <tr><td class="k">主板 AUDIO</td><td>立體聲輸入放大 + 增益微調（回授 33p C0G）、FV‑1 輸入/輸出網路（輸入腳 BAT54S 箝位到 +3.3VA）、輸出放大（DRY/WET 電位器在前板）</td></tr>
+        <tr><td class="k">前板 PANEL_IO</td><td>IN/OUT 插孔（輸入 100k 下拉 R24／R25 改不焊：插孔開關已接地或跳接，保持 100k 輸入阻抗）、DRY/WET 雙聯電位器</td></tr>
+        <tr><td class="k">前板 CONTROLS</td><td>POT_REF（+12V 經 2.4k ≈ 7.0V）、3 組 POT+CV 加總箝位、PROG CV、TRIG（基極加 1N4148W 反向箝位）、編碼器、按鈕、LED、SPI 顯示器座（旁加 10µ＋100n）</td></tr>
+        <tr><td class="k">前板 MCU</td><td>RP2350B‑MINI‑A 模組（無 PSRAM）、FV_POT0–2 經 4.7k 進 GP40–42、RESET、UART 座、面板 USB‑C（VBUS 1µ）、USBLC6、VBUS 偵測</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+  <div>
+    <h3>RP2350B‑MINI‑A 腳位分配</h3>
+    <div class="scroll"><table>
+      <thead><tr><th>GPIO</th><th>功能</th><th>GPIO</th><th>功能</th></tr></thead>
+      <tbody>
+        <tr><td>0 / 1</td><td>UART TX / RX（除錯）</td><td>14</td><td>TRIG_N</td></tr>
+        <tr><td>2 / 3</td><td>FV‑1 SDA / SCK（PIO I²C target）</td><td>15</td><td>FV‑1 CLIP 輸入</td></tr>
+        <tr><td>6 / 7 / 8</td><td>FV‑1 S0 / S1 / S2</td><td>16 / 17</td><td>CLIP / TRIG LED</td></tr>
+        <tr><td>9</td><td>FV‑1 T0</td><td>22 / 23</td><td>顯示器 SCK / MOSI（SPI0）</td></tr>
+        <tr><td>10 / 11 / 12</td><td>編碼器 A / B / 按壓</td><td>18 / 21 / 25</td><td>顯示器 DC / CS / RST</td></tr>
+        <tr><td>13</td><td>BANK 按鈕</td><td>28</td><td>顯示器背光 PWM</td></tr>
+        <tr><td>40 / 41 / 42</td><td>ADC：FV_POT0 / 1 / 2</td><td>27</td><td>面板 USB VBUS 偵測</td></tr>
+        <tr><td>43</td><td>ADC：PROG CV</td><td>29</td><td>24LC32A A0（備案 B）</td></tr>
+        <tr><td>19 / 20 / 24</td><td>不用：PSRAM 片選 / 板上 RGB LED / 板上 VBUS 分壓</td><td>4–5, 26, 30–39</td><td>保留</td></tr>
+        <tr><td>44 / 45</td><td>ADC：IN L / IN R 音訊取樣</td><td>46 / 47</td><td>ADC：OUT L / OUT R 音訊取樣</td></tr>
+      </tbody>
+    </table></div>
+    <p class="small">MCU 用 Spotpear <b>RP2350B‑MINI‑A（無 PSRAM 版）</b>，22.86 × 33 mm，以四周半孔貼焊在控制板背面。板上已有 16 MB flash、12 MHz、ME6211 3.3V LDO（由 VBUS 腳供電）、USB 27Ω 串聯電阻與 BOOT/RST 按鍵。面板 USB 的 D+/D− 接到板底 PAD1/PAD2，不再加 27Ω。KiCad 封裝 <code>FV1_Adv:RP2350B-MINI-A_Castellated</code> 已依原廠 STEP 建好：兩側 25 個半孔焊盤（間距 1.27 mm，0.6 mm 在模組下、1.2 mm 外露）、底邊 6 個與頂邊 2 個（USB D+/D−，加長避開 USB‑C 外伸），並為 USB‑C 外殼腳與定位柱開避位孔，3D 模型已掛上。</p>
+  </div>
+</div>
+</section>
+
+<section class="band" id="panel-plan" style="background:var(--soft)">
+<div class="wrap">
+  <h2>10HP 面板：螢幕直放在左上，POT1–3 緊貼在 CV1–3 上方</h2>
+  <div class="two">
+    <div>
+      <ul>
+        <li><b>為什麼是 10HP</b>：比較過 8HP 與 10HP。8HP 必須把螢幕縮到 1.54–1.69″，插孔間距只剩 9.3 mm；10HP 保留 2.0″ 螢幕與全部 9 個插孔、4 個旋鈕。</li>
+        <li><b>上下各一排插孔</b>：最上排 IN L ‧ IN R ‧ OUT L ‧ OUT R，最下排 CV1 ‧ CV2 ‧ CV3 ‧ TRIG，兩排插孔平均分布，間距 12.5 mm（x = 6.6 / 19.1 / 31.6 / 44.1 mm）。8 個插孔螺帽把前板四角固定在面板上，主板再用 M3 支柱固定在前板後方。</li>
+        <li><b>2.0″ 螢幕直放</b>（旺泓 ST7789V2 模組 36.0 × 63.2 mm，見<a href="#display">顯示器</a>）：240 × 320 本來就是直式，只要改軟體旋轉方向。模組倒過來裝，排針在下緣短邊（第 1 腳在右），模組佔面板 x 0.25–36.25、y 24.7–87.9。VU 表改成直條，示波器／頻譜寬 240 px。</li>
+        <li><b>POT1–3 一排在螢幕下方</b>：每顆旋鈕下方就是它的 CV 插孔（CV 與旋鈕被動相加後送進 FV‑1 POT0–2），一眼就知道哪個 CV 控制哪個參數。RV09 本體連支架約 12.1 mm 寬，三顆與插孔都用 12.5 mm 間距；POT1 本體不能超出板邊，所以旋鈕比下方 CV 插孔往右偏 1.7 mm（x = 8.3 / 20.8 / 33.3），三顆偏移相同。螢幕底部的三格參數順序與旋鈕相同。</li>
+        <li><b>右欄 SELECT ‧ BANK ‧ DRY/WET ‧ PROG CV</b>（x = 42.6）：程式選擇與混合都在螢幕右側一欄。螢幕模組板背離前板只有 6.6 mm，EC11 本體高到約 7.8 mm，所以右欄從 x 41 右移到 42.6，編碼器本體離模組板邊 0.3 mm 以上。前板因此加寬到 48.6 mm（面板座標 x 1.75–50.35），編碼器固定腳焊盤離板邊 0.55 mm。</li>
+        <li><b>USB‑C ‧ CLIP LED ‧ TRIG LED</b>：模組長 63.2 mm，螢幕下方已經沒有空間，三樣都移到右欄 PROG CV 下方：USB‑C 在 (43.5, 85.6)，CLIP、TRIG LED 並排在 (41.5, 91.2)、(47.0, 91.2)，標字在 LED 下方。</li>
+        <li><b>電位器改 RV09</b>：POT1–3 用自製封裝 <code>FV1_Adv:RV09_Single_Vertical_ShortTab</code>（Alps RK09L 外形，固定腳焊盤縮成 2.0 × 2.4 mm、孔不變），DRY/WET 用 Alps RK09L 雙聯。各家 RV09 腳位與固定腳位置略有不同，下單前對照規格書。</li>
+        <li><b>擺件檢查</b>：用實際 KiCad 封裝核對焊盤最小間距 0.62 mm 以上、本體不重疊、不壓到螢幕、焊盤離板邊 0.5 mm 以上，旋鈕之間至少 1 mm。</li>
+      </ul>
+      <p class="small mute">零件尺寸假設：Thonkiconn PJ398SM（螺帽 Ø8）、RV09 9 mm 電位器配 Ø10–12 旋鈕、EC11E 配 Ø13 旋鈕、3 mm LED、6 mm 按鈕、2.0″ ST7789V2 IPS 模組（36.0 × 63.2 mm，可視區 30.6 × 40.8 mm）。舊版 12HP 檔案保存在 <code>kicad/archive_12hp/</code>。</p>
+    </div>
+    <div class="scroll">
+      <table id="ptab"><thead><tr><th>零件</th><th>類型</th><th class="n">X mm</th><th class="n">Y mm</th><th class="n">開孔</th></tr></thead><tbody></tbody></table>
+    </div>
+  </div>
+  <h3>兩片板（建議）與單片板</h3>
+  <div class="two">
+    <div>
+      <p><span class="tag">建議</span> <b>前板（控制板）</b>：所有面板零件、RP2350B‑MINI‑A 模組（貼焊在背面）、USB‑C、顯示器座、編碼器/按鈕上拉、CV 加總與箝位。<b>後板（主板）</b>：Eurorack 座、L78M05、FV‑1 + 晶振 + 3.3VA LDO、TL074/TL072。</p>
+      <p>板間兩組 2.54 mm 排座（前板用母座、主板用排針，板距約 11 mm）：<b>類比 2×8</b>：IN L/R、INAMP L/R、WET L/R、MIX L/R、OUT L/R、FV_POT0–2、GND×3；<b>數位電源 2×7</b>：+12V、+5V、VBUS、+3.3VA、GND×2、S0–S2、T0、SDA、SCL、CLIP、EEP_A0。前板不用 −12V。數位與音訊分處兩片，FV‑1 晶振遠離輸入走線。</p>
+    </div>
+    <div>
+      <p><b>單片板</b>：108 × 47 mm、四層板、SMD 全放背面，可行且較薄（約 25 mm 深），但 THT 腳佔掉背面約四成面積，FV‑1、RP2350、DPAK 與 Eurorack 座要擠在剩餘空間，類比與數位接地分區也較難。第一版建議兩片，驗證後再考慮合一。</p>
+    </div>
+  </div>
+</div>
+</section>
+
+<section class="band" id="height">
+<div class="wrap two">
+  <div>
+    <h2>PCB 108 mm 高（前板 48.6、主板 47 mm 寬）：寬度在 10HP 面板內，高度用到軌道之間的空間</h2>
+    <ul>
+      <li><b>軌道淨空</b>：3U 面板 128.5 mm，兩條軌道內距依廠牌約 108–112 mm。PCB 108 mm 置中（面板 y 10.25–118.25），上下各離面板邊 10.25 mm。Z‑rail 等唇邊較寬的機箱，裝機前先量一次。</li>
+      <li><b>寬度</b>：10HP 面板 50.5 mm，PCB 47 mm（兩側各 1.75 mm）。直放的顯示模組左緣比 PCB 多出約 0.75 mm，仍在面板內。</li>
+      <li><b>上下兩排插孔</b>：上排插孔焊盤上緣離 PCB 上緣 0.5 mm 以上，下排插孔焊盤下緣離 PCB 下緣約 0.5 mm，已用到最邊。</li>
+      <li><b>打樣級距</b>：108 mm 超過 100 × 100 mm 的最便宜級距，JLC 等打樣費會高一級。</li>
+      <li><b>深度</b>：面板到前板約 10 mm＋板間 11 mm＋電源座與排線約 15 mm，合計約 38–40 mm。</li>
+</ul>
+  </div>
+  <figure class="diag">
+    <svg viewBox="-30 -10 130 150" role="img" aria-label="Side view: panel, two 108 mm PCBs stacked behind it between the rails">
+      <defs><pattern id="hs" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="var(--mute)" stroke-width=".6"/></pattern>
+      <marker id="am" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--red)"/></marker></defs>
+      <rect x="0" y="0" width="60" height="9" fill="url(#hs)" stroke="var(--mute)" stroke-width=".4"/>
+      <rect x="0" y="119.5" width="60" height="9" fill="url(#hs)" stroke="var(--mute)" stroke-width=".4"/>
+      <rect x="-2" y="0" width="2" height="128.5" fill="var(--panel)" stroke="var(--panelEdge)" stroke-width=".3"/>
+      <rect x="10" y="10.25" width="1.6" height="108" fill="var(--pcb)"/>
+      <rect x="22.6" y="10.25" width="1.6" height="108" fill="var(--pcb)"/>
+      <rect x="0" y="103.5" width="10" height="10" fill="none" stroke="currentColor" stroke-width=".4"/>
+      <rect x="0" y="66" width="10" height="12" fill="none" stroke="currentColor" stroke-width=".4"/>
+      <rect x="0" y="11" width="9" height="33.5" fill="none" stroke="currentColor" stroke-width=".4" stroke-dasharray="1.2 .8"/>
+      <rect x="11.6" y="40" width="11" height="6" fill="none" stroke="currentColor" stroke-width=".4"/>
+      <rect x="11.6" y="85" width="11" height="6" fill="none" stroke="currentColor" stroke-width=".4"/>
+      <rect x="24.2" y="56" width="9" height="13" fill="none" stroke="currentColor" stroke-width=".4"/>
+      <path d="M33.2 62.5C45 62 46 75 58 76" fill="none" stroke="currentColor" stroke-width=".8"/>
+      <line x1="-14" y1="10.25" x2="-14" y2="118.25" stroke="var(--red)" stroke-width=".5" marker-start="url(#am)" marker-end="url(#am)"/>
+      <line x1="66" y1="9" x2="66" y2="10.25" stroke="var(--red)" stroke-width=".5"/>
+      <line x1="-2" y1="134" x2="24.2" y2="134" stroke="var(--red)" stroke-width=".5" marker-start="url(#am)" marker-end="url(#am)"/>
+      <g fill="currentColor" font-size="3.6">
+        <text x="-15.5" y="66" text-anchor="end" transform="rotate(-90 -15.5 66)" fill="var(--red)">PCB 108 mm</text>
+        <text x="30" y="6">軌道區</text>
+        <text x="30" y="126">軌道區</text>
+        <text x="68" y="12">≈1 mm</text>
+        <text x="11" y="10.5">前板</text>
+        <text x="23" y="10.5">後板</text>
+        <text x="1" y="9.5" font-size="2.8">顯示</text>
+        <text x="11" y="139" text-anchor="middle" fill="var(--red)">≈26 mm</text>
+        <text x="36" y="58">Eurorack 2×5</text>
+        <text x="46" y="82">排線</text>
+        <text x="-3" y="-3" text-anchor="end">面板</text>
+      </g>
+    </svg>
+    <figcaption>側視示意（mm）：面板在左，兩片 108 mm PCB 置中，幾乎貼到軌道區。</figcaption>
+  </figure>
+</div>
+</section>
+
+<section class="band" id="pcb-front" style="background:var(--soft)">
+<div class="wrap">
+  <h2>前板 PCB（10HP）：佈線完成，銅箔 DRC 0 錯誤</h2>
+  <div class="two">
+    <div>
+      <ul>
+        <li><b>板子</b>：48.6 × 108 mm、雙層（比主板寬 1.6 mm，多在右側）。正面朝面板，KiCad 正視圖就是面板正視圖：PCB 座標 = 面板座標 −（1.75, 10.25）。</li>
+        <li><b>面板零件（正面）</b>：上下兩排插孔、POT1–3（RV09）一排在 CV1–3 正上方、右欄 SELECT／BANK／DRY/WET／PROG CV、LED 與 USB‑C，都以軸心對準面板座標；顯示器排針 J11 在螢幕下緣、U7 與板間座下方（模組排針直接焊進 J11 的孔）。</li>
+        <li><b>背面</b>：RP2350B‑MINI‑A 貼在顯示器正後方（上排插孔下面）；兩組板間母座 J14（2×8）、J15（2×7）橫放在模組下方，UART 座在右側，RESET 鍵在模組上方。0805／SOT‑23 由腳本就近自動擺放。</li>
+        <li><b>佈線</b>：Freerouting 2.6.0（12/11 換 2.0″ 模組後重佈），自動佈線後再加 GND 縫合過孔（<code>tools/stitch_gnd.py</code>，5 mm 間距，避開禁止過孔區）把正反兩面鋪銅連成一片；困在小塊正面鋪銅裡的 GND 焊盤（USB‑C B1 等）各補一個過孔接到背面，共 238 個過孔。FV_SDA 在 U7 腳 2 旁有兩小段被縮到 0.12 mm，已改成 0.15 mm 並往外移開。USB‑C 焊盤間距 0.5 mm，D+ 與 SHLD 出腳處有幾小段 0.15 mm，所以前板最小線寬設 0.15 mm（JLC 可做 0.1 mm）。電源 0.4 mm、訊號 0.2 mm，正反兩面 GND 鋪銅。</li>
+        <li><b>位號</b>在組裝層，見 <a href="FV1_Front_assembly.pdf">組裝圖 PDF</a>（第 1 頁正面、第 2 頁背面鏡像）。</li>
+        <li><b>M3 支柱孔 3 個</b>（PCB 座標）：(30, 60) 在螢幕後方、(3.75, 73.55) 在螢幕左下角、(43, 90) 在 TRIG 插孔上方。面板固定靠上下 8 個插孔螺帽，支柱只連接主板。</li>
+      </ul>
+    </div>
+    <div>
+      <div class="scroll"><table>
+        <thead><tr><th>DRC 項目</th><th class="n">數量</th><th>說明</th></tr></thead>
+        <tbody>
+          <tr><td>未連線</td><td class="n">0</td><td>全部接通</td></tr>
+          <tr><td>銅箔錯誤</td><td class="n">0</td><td>間距、線寬、板邊、孔距皆通過</td></tr>
+          <tr><td>courtyard 重疊</td><td class="n">7</td><td>插孔、RV09、編碼器、USB‑C、LED 與 J11 排針／支柱孔的封裝外框；用實際焊盤與 3D 本體核對過，沒有碰到</td></tr>
+          <tr><td>絲印壓焊盤</td><td class="n">1</td><td>RV6 外框線經過 D9 焊盤，製作時會被防焊裁掉</td></tr>
+          <tr><td>絲印貼板邊</td><td class="n">1</td><td>RP2350 模組封裝的第 1 腳圓點落在板外，製作時會被裁掉</td></tr>
+          <tr><td>schematic parity</td><td class="n">0</td><td>PCB 與線路圖一致</td></tr>
+        </tbody>
+      </table></div>
+      <p class="small mute">檔案：<code>kicad/FV1_Front.kicad_pcb</code>，擺件由 <code>kicad/tools/gen_pcb_front.py</code> 產生；佈線流程 <code>prep_route.py</code> → Freerouting → <code>finish_route.py</code> → <code>fix_after_route.py</code>（標題字找空位、補線寬）；存檔後用 <code>set_rules.py</code> 寫回線寬類別。在 KiCad 裡手動修改後，就不要再重跑這些腳本。</p>
+    </div>
+  </div>
+  <div class="two">
+    <figure><img src="front_pcb_top.png" alt="FV1_Front PCB 3D render, panel side" style="width:100%;max-width:420px;border-radius:6px"><figcaption>正面（朝面板）：上下各一排插孔，左側空白區是直放的顯示模組，下緣 8 腳為顯示器座。</figcaption></figure>
+    <figure><img src="front_pcb_bottom.png" alt="FV1_Front PCB 3D render, rear side" style="width:100%;max-width:420px;border-radius:6px"><figcaption>背面（朝主板，左右鏡像）：RP2350B 模組、板間母座、0805 與 SOT‑23，GND 鋪銅與走線。</figcaption></figure>
+  </div>
+  <p><b>還要人工確認</b>：(1) USB D+/D− 是自動佈線，沒有做 90 Ω 差動對。RP2350 只跑 12 Mbps 全速，走線短，影響不大，但最好在 KiCad 裡看一眼兩條是否並行等長；(2) 模組底下有背面走線與過孔，過孔已蓋防焊，焊前確認模組底面沒有裸露的金屬；(3) 依實物確認顯示模組排針位置（第 1 腳離左緣 9.11 mm）與可視區位置：可視區偏移是照賣家圖量的，不是標註尺寸。</p>
+</div>
+</section>
+
+<section class="band" id="pcb-main">
+<div class="wrap">
+  <h2>主板 PCB（10HP）：擺件與佈線完成，銅箔 DRC 0 錯誤</h2>
+  <div class="two">
+    <div>
+      <ul>
+        <li><b>板子</b>：47 × 108 mm 外框（前板右側多 1.6 mm）與前板相同的 3 個 M3 支柱孔，疊在前板後方。</li>
+        <li><b>板間排針（正面，朝前板）</b>：J16（2×8）、J17（2×7）用原廠排針，腳本自動找出讓同號腳對同號腳的旋轉角，並逐腳核對 30 支腳與前板母座一致。</li>
+        <li><b>其他零件全在背面</b>：
+          <ul>
+            <li>上方：FV‑1（SOIC‑28W）、晶振、24LC32A（不焊）、AP2112K‑3.3，兩個輸入增益微調 RV1／RV2。</li>
+            <li>中間：板間排針；右側 TL074、TL072。</li>
+            <li>下方：Eurorack 2×5 電源座、SS14、電解電容、L78M05（DPAK）。</li>
+          </ul>
+        </li>
+        <li><b>佈線</b>：Freerouting 一次全部接通，84 個過孔；WET_R 有一段被縮到 0.15 mm，已改回 0.2 mm 並重跑 DRC。主板新增的 1k 串聯電阻（S0–S2、T0、CLIP）與 FV‑1 輸入箝位 BAT54S 都在 FV‑1 旁。</li>
+      </ul>
+    </div>
+    <div>
+      <div class="scroll"><table>
+        <thead><tr><th>DRC 項目</th><th class="n">數量</th></tr></thead>
+        <tbody>
+          <tr><td>未連線</td><td class="n">0</td></tr>
+          <tr><td>銅箔錯誤</td><td class="n">0</td></tr>
+          <tr><td>courtyard 重疊</td><td class="n">0</td></tr>
+          <tr><td>絲印貼板邊（電源座外框，製作時裁掉）</td><td class="n">2</td></tr>
+          <tr><td>schematic parity</td><td class="n">0</td></tr>
+        </tbody>
+      </table></div>
+      <p class="small mute">檔案：<code>kicad/FV1_Main.kicad_pcb</code>，擺件由 <code>kicad/tools/gen_pcb_main.py</code> 產生（讀取前板母座座標）。前板母座若移動，要重跑主板腳本。</p>
+    </div>
+  </div>
+  <div class="two">
+    <figure><img src="main_pcb_top.png" alt="FV1_Main PCB 3D render, side facing the front board" style="width:100%;max-width:420px;border-radius:6px"><figcaption>正面（朝前板）：只有兩組板間排針。</figcaption></figure>
+    <figure><img src="main_pcb_bottom.png" alt="FV1_Main PCB 3D render, rear side" style="width:100%;max-width:420px;border-radius:6px"><figcaption>背面（朝機箱後方，左右鏡像）：FV‑1、運放、微調、電源。</figcaption></figure>
+  </div>
+  <p><b>還要人工確認</b>：(1) 板距：母座 8.5 mm＋排針塑膠 2.5 mm ≈ 11 mm，支柱要用同樣高度；(2) L78M05 約 1 W，背面 GND 鋪銅就是散熱面，不要在它附近再切開鋪銅；(3) 兩片板打樣前，用 KiCad 3D 檢視疊起來看一次排針位置。</p>
+</div>
+</section>
+
+<section class="band" id="assembly" style="background:var(--soft)">
+<div class="wrap">
+  <h2>面板 PCB 與組合 3D：三片 KiCad 板疊起來</h2>
+  <div class="two">
+    <div>
+      <p><b>面板也做成 PCB</b>：<code>kicad/FV1_Panel.kicad_pcb</code>，由 <code>kicad/tools/gen_panel.py</code> 產生。1.6 mm FR4，50.5 × 128.5 mm（10HP），四個 M3 導軌長孔（x = 7.5 / 43.06 mm）。開孔、2.0″ 螢幕視窗（32 × 42 mm）與 USB‑C 長孔（9.4 × 3.8 mm）依上方「面板配置」圖，全部畫在 Edge.Cuts 上由銑刀切出，不需要鑽孔檔。</p>
+      <ul>
+        <li>座標與前板、主板相同（面板左上角 = 前板左上角 − 1.75, 10.25 mm），三片在 KiCad 內可直接對位。</li>
+        <li>字樣為正面白色絲印；兩面各有一層不接網路的鋪銅，退邊 1 mm，增加剛性。DRC 只有這兩塊鋪銅的「孤立銅箔」提示，屬刻意設計。</li>
+        <li>下單選黑色防焊、白字，表面處理可選無鉛噴錫（銅面全被防焊蓋住，外觀無差別）。Gerber：<code>fab/FV1_Panel/FV1_Panel_gerber.zip</code>。</li>
+      </ul>
+    </div>
+    <figure><img src="panel_pcb_top.png" alt="FV1_Panel PCB render, front side" style="width:100%;max-width:240px;border-radius:6px"><figcaption>面板 PCB 正面（KiCad 算圖為綠色防焊，下單選黑色）。</figcaption></figure>
+  </div>
+  <p>兩片板由 KiCad 匯出 3D（含零件、銅箔、防焊、絲印，DNP 不顯示），以面板左上角為共同原點，在 Blender 中依實際間距疊起來：面板 2 mm；面板背面到前板正面 10 mm；前板 1.6 mm；板間 11 mm（母座 8.5＋排針塑膠 2.5），三根 M3 支柱。</p>
+  <div class="two">
+    <figure><img src="img/assembly_front.jpg" alt="Assembled FV-1 FX Adv, front three-quarter view" style="width:100%;max-width:460px;border-radius:6px"><figcaption>正面：10HP 面板、2.0″ 螢幕視窗、PJ398SM 插孔與螺帽、EC11 編碼器、RV09 滾花軸。</figcaption></figure>
+    <figure><img src="img/assembly_rear.jpg" alt="Assembled FV-1 FX Adv, rear three-quarter view" style="width:100%;max-width:460px;border-radius:6px"><figcaption>背面：主板背面的 FV‑1、運放、微調與 10 pin 電源座。</figcaption></figure>
+  </div>
+  <figure><img src="img/assembly_side.jpg" alt="Assembled FV-1 FX Adv, side view showing the stack" style="width:100%;border-radius:6px"><figcaption>側面：面板 → 插孔／電位器／編碼器本體與顯示模組 → 前板 → 板間母座與排針、M3 支柱 → 主板。</figcaption></figure>
+  <p class="small mute">3D 模型：插孔用 <code>PJ398SM_WQP518MA.step</code>（與 Buchla 206／258 同封裝、同擺放），電位器一律用 Alpha RV09（<code>Alpha_RV09AF-40-20K-B10K.step</code>，取自 Buchla 281，20 mm 滾花軸，不另加旋鈕），SELECT 編碼器（SW1）用 <code>EC11-THT-20K-thread-black.step</code>（取自 Libraries/CATs，EC11 帶按壓開關、M7 螺紋、20 mm 滾花軸）；J13 立式 USB‑C 找不到原廠 STEP，依首韓規格書（DWG001‑A401）以 <code>kicad/tools/gen_usbc_step.py</code> 自繪（外殼 8.94 × 3.16 mm、高 10.00 mm，含舌片與接點）；四個檔放在 <code>kicad/3d/</code>，由 <code>kicad/tools/set_3d_models.py</code> 寫進前板（重跑 <code>gen_pcb_front.py</code> 後要再跑一次）。DRY/WET（RV3）實際是雙聯 RK09L，3D 只借用 RV09 外形，引腳不完全對上焊盤。2.0″ 顯示模組依賣家結構圖以 <code>kicad/tools/gen_lcd_step.py</code> 自繪（36.0 × 63.2 mm、PCB 1.2 mm＋LCM 2.2 mm、8 支排針），掛在 J11 上，玻璃頂在面板背面；Blender 只在可視區加一層發光面。用 3D 檢查過：模組外框 0.3 mm 內沒有其他零件。背面元件圖面沒畫，沒有建。腳本：<code>kicad/tools/render_assembly.py</code>。</p>
+</div>
+</section>
+
+<section class="band" id="bom">
+<div class="wrap">
+  <h2>打樣檔與互動式 BOM：背面 SMD 交 JLCPCB 貼片，其餘手焊</h2>
+  <div class="two">
+    <div>
+      <ul>
+        <li><b>互動式 BOM</b>：<a href="bom/FV1_Front_ibom.html" target="_blank">前板 iBOM</a>（50 種、102 顆）、<a href="bom/FV1_Main_ibom.html" target="_blank">主板 iBOM</a>（33 種、78 顆）。點清單會在板圖上標出位置；不焊零件不列。</li>
+        <li><b>欄位</b>：Value、Footprint、Part、Fit、JLCPCB Quote、Unit price、Total、Sourced website、Note，勾選框 Sourced／Placed，與 Buchla 258 的 iBOM 相同。</li>
+        <li><b>Fit</b>：背面 SMD 標 JLCPCB（前板 79、主板 72 顆）；FV‑1（U3，LCSC 無貨）、RP2350 模組（U7）、前板正面唯一的 USB‑C（J13）與所有插件零件標 hand。</li>
+        <li><b>LCSC 料號</b>：除 FV‑1（U3）與 RP2350 模組（U7）外都已填上，寫在 BOM 的 LCSC Part # 欄與 iBOM 的 Part 欄；以 JLCPCB 基礎庫／優先庫為先（貼片不另收換線費），對照表在 <code>kicad/tools/lcsc_map.csv</code>。擴展庫的有 USB‑C、TL074、L78M05、AP2112K、USBLC6、電解電容、1n／220p C0G、RESET 按鍵（LCSC 庫存很少）。</li>
+        <li><b>JLCPCB 報價</b>（2026‑12‑06，各 5 片，標準 PCBA、背面貼片、JLCPCB 加工藝邊；只取得報價，未加入購物車。12/11 前板加寬 1.6 mm、J11 改排針，金額可能小幅變動，下單前重新報價）：
+          <div class="scroll"><table>
+            <thead><tr><th>板</th><th class="n">PCB</th><th class="n">零件</th><th class="n">換線費</th><th class="n">PCBA 小計</th><th class="n">合計</th></tr></thead>
+            <tbody>
+              <tr><td>前板</td><td class="n">$7.70</td><td class="n">$6.79（25 種）</td><td class="n">$38.75</td><td class="n">$82.39</td><td class="n">$90.09</td></tr>
+              <tr><td>主板</td><td class="n">$7.70</td><td class="n">$10.12（27 種）</td><td class="n">$41.85</td><td class="n">$88.66</td><td class="n">$96.36</td></tr>
+            </tbody>
+          </table></div>
+          PCBA 小計另含開機費 $25.75、鋼網 $8.27；不含運費與手焊零件（FV‑1、RP2350 模組、USB‑C、SW3 與所有插件）。每行的價格寫在 iBOM 的 JLCPCB Quote／Unit price 欄。
+          <ul><li>SW3（TL3342）LCSC 缺貨，改手焊。</li><li>晶振 Y1 被 JLCPCB 標為「加工困難」，下單後會人工審核，可能加收費用。</li><li>兩片板的 PCB 都列了工程費 $4，報價頁沒有寫原因，可能和板長 108 mm 超過 100 mm 有關。</li></ul></li>
+      </ul>
+    </div>
+    <div>
+      <div class="scroll"><table>
+        <thead><tr><th>板</th><th>尺寸</th><th class="n">BOM 種類</th><th class="n">貼片 SMD</th></tr></thead>
+        <tbody>
+          <tr><td>前板</td><td>48.6 × 108 mm，雙層</td><td class="n">50</td><td class="n">81（正 1、背 80）</td></tr>
+          <tr><td>主板</td><td>47 × 108 mm，雙層</td><td class="n">33</td><td class="n">73（全在背面）</td></tr>
+          <tr><td>面板</td><td>50.5 × 128.5 mm，1.6 mm FR4</td><td class="n">—</td><td class="n">—</td></tr>
+        </tbody>
+      </table></div>
+      <p class="small mute">打樣檔在 <code>fab/FV1_Front/</code>、<code>fab/FV1_Main/</code>：Gerber 壓縮檔、BOM、CPL。產生器：<code>kicad/tools/export_fab.py</code>、<code>gen_ibom.py</code>。CPL 旋轉角是 KiCad 原值，下單時要在 JLCPCB 預覽逐一確認。</p>
+    </div>
+  </div>
+</div>
+</section>
+
+<section class="band" id="memory" style="background:var(--soft)">
+<div class="wrap">
+  <h2>記憶體：選 RP2350 模擬 EEPROM，因為只有它能讓 FV‑1 立即切到任意程式</h2>
+  <p>FV‑1 本身只定址 4 KB（8 組 × 512 bytes，位址 0x50）。要「放大」必須在 FV‑1 讀取前把想要的那 512 bytes 放到它讀得到的地方。</p>
+  <div class="scroll">
+  <table class="stack">
+    <thead><tr><th>方案</th><th>容量</th><th>切換時間</th><th>更新方式</th><th>風險</th></tr></thead>
+    <tbody>
+      <tr><td>A. 延伸 Hagiwo 作法：多顆 24LC32A，A0–A2 由 MCU 選</td><td>最多 8 顆 = 64 組</td><td>即時</td><td>外部燒錄器</td><td>每多 8 組多一顆 IC；仍無法 USB 更新</td></tr>
+      <tr><td>B. 大 EEPROM（24FC1025）+ 匯流排開關，MCU 搬 4 KB 進工作 EEPROM</td><td>128 KB = 256 組</td><td>約 0.6 s（128 頁 × 5 ms）</td><td>USB 經 MCU</td><td>每次換 bank 都寫入 EEPROM，壽命約 100 萬次</td></tr>
+      <tr class="pick"><td><b>C. RP2350 當 I²C target 模擬 0x50</b>（採用）</td><td>16 MB flash ≈ 數千組（扣韌體與檔案系統後仍上千 bank）</td><td>FV‑1 讀 512 bytes 的時間</td><td>USB 隨身碟拖放 .hex/.bin</td><td>FV‑1 不容許 clock stretching，RP2350 硬體 I²C target 會拉長時脈，必須改用 PIO（見下節）</td></tr>
+      <tr><td>D. RP2350 當第二個 master 直接改寫 24LC32A</td><td>同 C</td><td>約 0.6 s</td><td>USB</td><td>雙 master 搶匯流排，FV‑1 不支援仲裁</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <h3>方案 C 怎麼換程式</h3>
+  <p>RP2350 在 RAM 準備 8 個 512‑byte 槽位，FV‑1 讀到的就是這 4 KB。要切到程式庫中任一程式 P：把 P 複製到「目前沒在用」的槽位 k，再把 S0–S2 改成 k，FV‑1 因程式選擇改變而重新讀取。永遠在兩個槽位間交替，S 線一定會變化。T0 開機時被 100k 拉低（用內建 ROM），RP2350 準備好才拉高切到外部程式，所以韌體當機時模組仍會發聲。</p>
+  <p>程式庫格式沿用標準 4 KB bank（SpinASM / SpinCAD 輸出，或 mstratman fv1‑programs 的 .hex），每個 bank 附一個名稱檔供顯示器 顯示三個參數名稱。<b>先做的驗證</b>：Raspberry Pi Pico + FV‑1 模組在麵包板上跑 PIO target，以邏輯分析儀確認沒有 NACK，再定 PCB。不行就裝上預留的 24LC32A，改走下節的備案 B（PCB 不用改）。</p>
+</div>
+</section>
+
+<section class="band" id="i2c">
+<div class="wrap two">
+  <div>
+    <h2>FV‑1 的 I²C 時序：網路上有實測資料，結論是「約 250 kHz、絕不能 clock stretching」</h2>
+    <ul>
+      <li><b>時脈</b>：Spin 官方論壇實測 SCL 約 250–260 kHz，與 FV‑1 的取樣時脈成正比。32.768 kHz 晶體下就是這個值；若改用較高時脈（48 kHz 取樣），SCL 會跟著升到約 380 kHz。</li>
+      <li><b>不支援 clock stretching</b>：從端一拉長 SCL，FV‑1 就判定 NACK 並放棄這次讀取。8 MHz AVR 做不到 100 kHz 以上而不拉時脈，所以早期 ATmega 模擬常失敗。</li>
+      <li><b>讀取方式</b>：FV‑1 把外部記憶體當 24LC32A 存取，只讀前 4 KB；換程式時讀 512 bytes。大容量 EEPROM（例如 24LC512）能用，是因為 FV‑1 只看前 4 KB。</li>
+      <li><b>有人做成功過</b>：
+        <ul>
+          <li>hexeguitar 的 ESP8266 模擬器（優化過的軟體 slave），取樣 44.1 kHz 以下穩定，48 kHz 失敗。它用 T0 觸發重新載入，並把真 EEPROM 的 A0 拉高讓它離開 0x50。</li>
+          <li>另有 nRF52840 用硬體 TWIS 模擬成功。</li>
+        </ul>
+      </li>
+    </ul>
+    <p class="small mute">來源：hexeguitar/FV‑1_devRemote（GitHub）、spinsemi.com 論壇 t=428 / t=886、diystompboxes 論壇 topic 126087、jonathan.rico.live「FV1 clip」。論壇數據為使用者實測，非 datasheet 規格。</p>
+  </div>
+  <div>
+    <h3>對 RP2350 的影響</h3>
+    <p class="risk"><b>不能用 RP2350 內建的 I²C target。</b>FV‑1 發出讀取時，若 TX FIFO 是空的，內建周邊（DW_apb_i2c）會把 SCL 拉低等韌體補資料，這正是 FV‑1 不容許的 clock stretching。</p>
+    <p><span class="tag">採用</span> <b>PIO I²C target</b>：PIO 狀態機以 125 MHz 執行，每個 SCL 週期（4 µs）有約 500 個指令週期可用，由 DMA 從 RAM 的 4 KB 影像一路餵位元組，時序固定、不拉時脈，接腳仍是 GPIO2/3。這是韌體上唯一的難點，PCB 不受影響。</p>
+    <p><span class="tag">備案 B</span> <b>真 EEPROM + A0 切換</b>，PCB 已預留：</p>
+    <ol>
+      <li>焊上 24LC32A。</li>
+      <li>RP2350 把 GPIO29（A0）拉高，EEPROM 改到 0x51，FV‑1 讀不到它。</li>
+      <li>RP2350 當 master 寫入一個 512‑byte 槽位：16 頁 × 5 ms ≈ 80 ms。</li>
+      <li>放回 A0，再切 S0–S2 或 T0，讓 FV‑1 重新讀取。</li>
+    </ol>
+    <p>FV‑1 只在程式改變時讀記憶體，而改變時機由 RP2350 決定，所以兩邊不會搶匯流排。換程式延遲約 0.1 s，可以接受。</p>
+  </div>
+</div>
+</section>
+
+<section class="band" id="display" style="background:var(--soft)">
+<div class="wrap">
+  <h2>顯示器：SPI 彩色模組 2.0″ IPS（ST7789，240×320），10HP 版直放</h2>
+  <p>所有候選模組都用 8‑pin SPI（GND VCC SCL SDA RES DC CS BLK），線路圖的座子已改好，換尺寸不必改線路。10HP 版把 2.0″ 模組直放。下表與 2.4″ 評估是在 12HP 時做的，留作參考。</p>
+  <div style="border-left:3px solid var(--pcb);padding:2px 0 2px 14px;margin:0 0 18px"><p style="margin:0 0 6px"><b>採用：旺泓 2.0″ ST7789V2 模組（36.0 × 63.2 mm）</b> <span class="tag">12/11</span></p>
+    <ul>
+      <li><b>賣家</b>：深圳市旺泓顯示有限公司（<a href="https://item.taobao.com/item.htm?id=977724473553">淘寶 977724473553</a>，12/11 查看）。店鋪評分 5.0、評價 200+、近 3 個月好評率 100%、平均 10 小時發貨、客服滿意度 91%；¥12（8 針版）。名稱是顯示器公司，有自己的結構圖，比一般轉賣店可靠。有一則評價提到他們有 V1／V2／V3 幾種版本，下單時要確認收到的板子和這張圖一致。</li>
+      <li><b>規格</b>：ST7789V2、240 × 320、SPI，8 針順序 GND VCC SCL SDA RES DC CS BLK，與 J11 相同，線路不用改。PCBA 36.00 × 63.20 × 1.20 mm；LCM 35.70 × 51.20 × 2.20 mm；可視區 30.60 × 40.80 mm；4 個安裝孔間距 30.00 × 57.20 mm；排針在短邊、第 1 腳離左緣 9.11 mm、離上緣 2.00 mm；軟排線折在另一端。</li>
+      <li><b>放法</b>：模組倒過來裝，排針在下緣、第 1 腳在右（排針若放上緣，孔會穿過背面 RP2350 模組的焊盤）。模組佔面板 x 0.25–36.25、y 24.7–87.9；可視區中心 (18.25, 59.1)，面板視窗 32 × 42 mm 跟著移到這裡（可視區靠排針的一邊離排針那端約 8.4 mm，圖上沒標尺寸，是從圖量的，視窗每邊留 0.6–0.7 mm）。</li>
+      <li><b>高度</b>：玻璃頂到面板背面時，模組板背離前板 6.6 mm。上排插孔本體高 9 mm、到 y 24.3；POT1–3 本體高 6.3 mm、從 y 88.2 起，所以模組只能放在 y 24.5–88.0 之間，63.2 mm 剛好放進去，上下各留 0.2–0.3 mm。</li>
+      <li><b>買哪一款</b>：選「8 針（不焊針）」，另買 1×8 2.54 mm 加長排針（全長 15 mm 以上）。排針塑膠座焊在前板 J11，模組套上排針後，先把面板裝好讓玻璃貼住面板背面再焊模組那一端。「焊好針」的版本排針只伸出模組背面約 8.6 mm，剛好穿過前板，焊點太淺；「加座子」版本的母座太高，放不下。</li>
+    </ul>
+  </div>
+  <div class="scroll">
+  <table class="stack">
+    <thead><tr><th>選項</th><th>驅動 / 解析度</th><th>可視區 mm</th><th>模組外形 mm</th><th>價格（淘寶 信泰微電子，含焊排針）</th><th>評估（12HP 時）</th></tr></thead>
+    <tbody>
+      <tr class="pick"><td><b>2.0″ IPS TFT</b>（建議）</td><td>ST7789，240×320</td><td>40.8 × 30.6</td><td>約 58 × 35（各家 58–61）</td><td>未讀到價格，需在頁面確認</td><td>橫放剛好放得下，字最清楚；買前確認長邊 ≤ 59 mm</td></tr>
+      <tr><td>2.4″ IPS TFT</td><td>ST7789 / ILI9341，240×320</td><td>48.96 × 36.72</td><td>玻璃約 58.5–60.3 × 42.7；轉接板 70.5 × 43.3 以上</td><td>需在頁面確認</td><td>轉接板太寬放不下；只有「裸屏＋FPC」可行，且上排控制件要下移 2.5 mm（見下方評估）</td></tr>
+      <tr><td>1.8″ TFT</td><td>ST7735，128×160</td><td>35 × 28</td><td>約 56 × 34</td><td>¥10.9</td><td>最便宜、餘裕最大；解析度較粗，非 IPS 的話斜看會偏色</td></tr>
+      <tr><td>1.54″ IPS TFT</td><td>ST7789，240×240</td><td>27.7 × 27.7</td><td>約 31 × 39（需量）</td><td>未讀到價格，需在頁面確認</td><td>方形，面板上方可多留標示空間</td></tr>
+      <tr><td>1.3″ IPS TFT</td><td>ST7789，240×240</td><td>23.4 × 23.4</td><td>約 28 × 39（需量）</td><td>¥13.51</td><td>與原 1.3″ OLED 同級，最好放</td></tr>
+      <tr><td>1.5″ RGB OLED</td><td>SSD1351，128×128</td><td>26.9 × 26.9</td><td>44.5 × 37（Waveshare）</td><td>明顯較貴，需比價</td><td>真黑、對比最好；靜態畫面久了會殘影</td></tr>
+      <tr><td>0.96″ TFT / 0.95″ RGB OLED</td><td>ST7735 80×160 / SSD1331 96×64</td><td>約 21 × 11 / 20 × 13</td><td>—</td><td>¥8.26（0.96″ TFT）</td><td>太小，不建議</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="two">
+    <ul>
+      <li><b>接線</b>：SCK/MOSI 在 GPIO22/23（SPI0，最高 62.5 MHz），DC/CS/RST 在 GPIO18/21/25，背光經 AO3401 高側開關（GPIO28 低電位＝亮，可 PWM 調光；BLK 另有 1k 下拉，即使模組在 BLK 內建 10k 上拉也能確實關閉），不論模組的 BLK 是直接接 LED 還是接板上電晶體都安全。7‑pin 的 1.3″ 模組沒有 CS 腳，第 7 腳空著即可；OLED 模組沒有 BLK。</li>
+      <li><b>RP2350 負載</b>：
+        <ul>
+          <li>240×320×16 bit 的完整畫面緩衝要 150 KB（RP2350 有 520 KB），放得下，不需要 PSRAM。</li>
+          <li>建議只更新有變動的區塊（參數條、程式名），或改用 8‑bit 調色盤。</li>
+          <li>以 DMA 推 SPI，不佔用 PIO I²C 的時間。</li>
+        </ul>
+      </li>
+    </ul>
+    <ul>
+      <li><b>高度</b>：前板到面板背約 10 mm；採用的模組 PCB＋LCM 共 3.4 mm，排針直接焊在前板（見上方「採用」）。</li>
+      <li><b>雜訊</b>：SPI 與背光 PWM 都在前板，FV‑1 與類比級在後板，排線上不要並行走音訊；背光 PWM 頻率設在 20 kHz 以上。</li>
+      <li><b>電流</b>：背光約 20–40 mA，經 AO3401 從數位 +3V3（模組上 ME6211，500 mA）供電，不經過 GPIO，餘裕足夠。</li>
+    </ul>
+  </div>
+  <h3>畫面內容：參數圖、VU 表、示波器、頻譜</h3>
+  <div class="two">
+    <ul>
+      <li><b>FV‑1 本身只有 POT0–2 三個控制</b>，也不會把內部狀態送出來。螢幕由 RP2350 驅動，能顯示的是 RP2350 讀得到的東西。</li>
+      <li><b>參數圖</b>：GP40–42 讀到的是旋鈕＋CV 後真正送進 FV‑1 的電壓，可依程式畫出 delay 回授衰減、reverb 衰減曲線、LFO 波形、濾波器響應，並分開顯示旋鈕位置與 CV 調變量。</li>
+      <li><b>音訊取樣</b>：GP44–47 接 INAMP L/R 與 OUT L/R。每路是被動偏壓網路，偏壓取自濾波後的 3V3（100Ω／10µF），中心 1.65 V，1 nF 濾波約 16 kHz，BAT54S 箝位。<ul><li>IN（INAMP，直流耦合）：20k 串入、20k 上拉，下拉 39k 不焊；增益 0.5，±3.3 V 對應 0–3.3 V，FV‑1 滿刻度約用到一半量程，仍保留 +6 dB 過載觀察空間。</li><li>OUT（1µF 隔直）：39k 串入、27k／27k 上下拉；增益 0.25，±6.5 V 對應 0–3.3 V。隔直後偏壓只由上下拉決定，所以兩顆要相等（原本 20k／39k 會偏到 2.18 V，+4.4 V 就削頂，Gemini 第二輪審查抓到）。</li></ul><ul><li>輸入端改從 INAMP 取樣：這是運放輸出（反相、已過輸入增益微調，等於 FV‑1 看到的訊號），插孔輸入不會被灌直流、也不增加負載。韌體把相位反回來即可。</li><li>輸出端串 1µF 隔直，不會在 OUT 插孔上加直流。</li><li>韌體以高通濾除直流偏移，不需要精確的偏壓。四條線本來就在前板，不必改板間連接器。</li></ul></li>
+    </ul>
+    <ul>
+      <li><b>取樣率</b>：RP2350 ADC 合計 500 ksps，8 路輪流約每路 62 kHz；POT 與 PROG CV 可降頻，讓音訊通道更快。</li>
+      <li><b>VU 表</b>：由同一組取樣在軟體算峰值與 RMS，含 peak hold 與過載標示。ADC 有效位元約 9 bit，顯示範圍約 −45 dB 到 0 dB，做表頭夠用。</li>
+      <li><b>示波器</b>：以輸入或輸出的零交越觸發，畫單一或雙軌波形；可做 IN/OUT 疊圖，直接看出效果造成的變化。</li>
+      <li><b>頻譜</b>：每路 512–1024 點 FFT，RP2350 的 Cortex‑M33 有 FPU 與 DSP 指令，30 fps 以下的更新不吃力。</li>
+    </ul>
+  </div>
+  <h3>2.4″ 評估（決定：不採用，維持 2.0″ 模組）：只有裸屏＋FPC 放得下，且解析度沒有提高</h3>
+  <div class="two">
+    <ul>
+      <li><b>尺寸</b>：2.4″ 240×320 可視區 48.96 × 36.72 mm，玻璃約 58.5–60.3 × 42.7 mm。Waveshare 這類轉接板 70.5 × 43.3 mm，比面板寬（60.6 mm）還寬，<b>不能用</b>。</li>
+      <li><b>裸屏＋FPC</b>：玻璃 58.5 mm 版本橫放，兩側各剩約 1 mm，可以放。玻璃會超出前板寬度（57 mm），要固定在面板背面或支架上，FPC 再彎下來接前板。</li>
+      <li><b>高度</b>：玻璃高 42.7 mm（2.0″ 約 35 mm）。上緣從 y 9 起到 y 51.7，會碰到 y 55 那排的編碼器、按鈕、電位器軸套（軸套上緣約 y 51.5）。</li>
+      <li><b>上排下移</b>：上排可往下移約 2.5 mm（SELECT 的 courtyard 下緣 62.7，POT1 上緣 65.3）。下移後軸套上緣約 y 54，旋鈕上緣約 y 51，都在玻璃下緣之外。</li>
+    </ul>
+    <ul>
+      <li><b>解析度</b>：同樣 240×320，只是像素變大（0.153 mm，2.0″ 是 0.128 mm），字與波形更好讀，但能放的資訊量一樣。</li>
+      <li><b>線路變更</b>：8‑pin 排座要改成 FPC 座或焊接式 FPC 焊盤。背光要自己加 MOSFET 與限流電阻（約 60–80 mA，模組版的背光電晶體裸屏沒有）。</li>
+      <li><b>手焊</b>：0.5 mm FPC 座手焊困難；選 0.8 mm 焊接式 FPC 的裸屏較實際。</li>
+      <li><b>附帶好處</b>：不再需要矮母座。顯示器疊高問題（原本卡在 8.5 mm 母座）自然消失。</li>
+    </ul>
+  </div>
+  <p class="small mute">2.4″ 尺寸資料：<a href="https://www.waveshare.com/2.4inch-lcd-module.htm">Waveshare 2.4inch LCD Module</a>、<a href="https://cdn.shopify.com/s/files/1/0264/7629/files/DM-TFT24-383_Datasheet.pdf">DisplayModule DM‑TFT24‑383（ST7789V）</a>、<a href="https://e2e.ti.com/cfs-file/__key/communityserver-discussions-components-files/196/AFY240320A1_2D00_2.4INTH_2D00_spec.pdf">Orient AFY240320A1（58.50 mm 玻璃）</a>。</p>
+</div>
+</section>
+
+<section class="band" id="usb">
+<div class="wrap two">
+  <div>
+    <h2>面板 USB‑C：插頭必須能完全插入，接收座端面要幾乎齊平面板</h2>
+    <ul>
+      <li><b>機構</b>：面板與 PCB 平行，所以要用「垂直（vertical）」USB‑C 母座；採用 SHOU HAN TYPE‑C 16PLT‑H10.0（LCSC C3151749），封裝 <code>FV1_Adv:USB_C_Receptacle_SHOUHAN_TYPE-C-16PLT-H10.0_Vertical</code> 依原廠建議佈局自建：16 個 0.30 × 0.87 焊盤、4 個外殼腳槽孔（0.85 × 0.60）、2 個定位孔。之前用的 XKB U262 封裝其實是臥式，已更換。開孔約 9.4 × 3.8 mm 圓角。</li>
+      <li><b>高度怎麼算</b>：
+        <ul>
+          <li>前板到面板背約 10 mm，加上面板厚 2 mm。</li>
+          <li>母座端面要離 PCB 約 <b>11.5–12 mm</b> 才能接近齊平。</li>
+          <li>插頭嚙合約 6.6 mm；端面若內縮 2 mm，插頭外殼會頂到面板，插不到底。</li>
+        </ul>
+      </li>
+      <li><b>現成料號（立貼 16P，LCSC／JLC 可 SMT）</b>：
+        <ul>
+          <li>SHOU HAN TYPE‑C 16PLT‑H10.0（C3151749，10 mm）：最接近需求，差約 2 mm。</li>
+          <li>H6.5（C3151748）、16P LTH6.8（C5187468）、HCTL HC014‑1A1H1A103‑0HR（C2894908）：都太矮。</li>
+        </ul>
+      </li>
+      <li><b>淘寶搜尋</b>：
+        <ul>
+          <li>關鍵字：「Type‑C 母座 立式 16P 加高」「Type‑C 立貼 H12」「Type‑C 立插 DIP 加高」。</li>
+          <li>挑高度 11.5–12 mm、外殼有插件固定腳的款式，比純 SMD 耐插拔。</li>
+          <li>一次買兩三種高度，打樣時實際比對。</li>
+          <li>找不到就用 H10.0，再墊一片 2 mm 的 FR4 小轉接板。</li>
+        </ul>
+      </li>
+      <li><b>電源</b>：VBUS 只經 SS14 進 5V，機箱 5V 也經 SS14，VBUS 偵測用 4.7k／6.8k 分壓（約 2.96 V；下拉 ≤ 8.2k 以避開 RP2350‑E9，也壓住 SS14 漏電造成的誤判），兩邊互不倒灌；只插 USB 時數位部分與 FV‑1 會動（±12V 類比級不動），可在桌上整理程式庫。</li>
+      <li><b>CC1/CC2</b> 各 5.1k 下拉宣告為裝置；D+/D− 經 USBLC6‑2SC6 ESD 保護接到模組 PAD1/PAD2（27Ω 已在模組上）。模組自己的 USB‑C 與面板並聯，機箱通電時不要插它。外殼經 1M ∥ 4.7nF 接地。</li>
+    </ul>
+  </div>
+  <div>
+    <h3>使用時要注意</h3>
+    <ul>
+      <li><b>接地迴路</b>：在機箱內接電腦，電腦地與機箱地相連，可能出現嗡聲。平常拔掉即可；若要邊演奏邊連線，可加 ADuM3160 USB 全速隔離（RP2350 是 12 Mbps 全速，適用），會多約 10 × 10 mm 面積。</li>
+      <li><b>用途</b>：UF2 韌體更新（按住背面 BOOTSEL）、USB 隨身碟模式管理程式庫、未來可加 USB‑MIDI 換程式。</li>
+      <li><b>ESD</b>：面板上的 USB 是人手最常碰的金屬口，USBLC6 要放在接頭旁邊、走線最短。</li>
+    </ul>
+  </div>
+</div>
+</section>
+
+<section class="band" id="risks" style="background:var(--soft)">
+<div class="wrap two">
+  <div>
+    <h2>上 PCB 前要先確認的七件事</h2>
+    <p class="risk"><b>FV‑1 的 I²C 時序。</b>已知約 250 kHz、不可 clock stretching（見 I²C 時序一節）。剩下要驗證的是 RP2350 PIO target 實作；失敗就焊上 24LC32A 走備案 B，PCB 不用改。</p>
+    <p class="risk"><b>CLIP 腳極性。</b>datasheet 未說明是拉高或拉低；本設計接 100k 上拉再進 RP2350，由韌體判讀並驅動 LED，任一極性都可用。</p>
+    <p class="risk"><b>垂直 USB‑C 高度。</b>需要 11.5–12 mm 的立式母座，淘寶找加高款；決定後建封裝，核對面板齊平。</p>
+  </div>
+  <div>
+    <p class="risk"><b>顯示模組固定。</b>模組只靠 8 支排針撐住，玻璃頂在面板背面。焊模組端之前先把面板裝上定位；若覺得不夠牢，可在模組四角孔加 M2 × 6.6 mm 支柱或用泡棉雙面膠貼住面板背面。</p>
+    <p class="risk"><b>顯示模組實際尺寸。</b>版面已照旺泓 36.0 × 63.2 mm 圖面做，上下只留 0.2–0.3 mm、右邊 0.3 mm。拿到實物先量外形、排針位置、可視區位置，尤其可視區上緣（圖上沒標），再送面板打樣。另外 RV09 各家腳位略有差異，要對照所買型號的規格書。</p>
+    <p class="risk"><b>L78M05 散熱。</b>(12 − 5) V × 約 110 mA ≈ 0.8 W，DPAK 需約 2 cm² 銅箔；另核對 TO‑252 封裝腳位對應。</p>
+    <p class="risk"><b>POT 參考電壓。</b>POT_REF 由 +12V 分壓（≈7.0V），機箱 +12V 偏差 5% 時旋鈕滿行程點會略移；需要更準可改用 TL431 類基準。</p>
+    <p class="small mute">類比數值均為設計初值，打樣後依實測微調（輸入增益、輸出準位、CV 權重）。</p>
+  </div>
+</div>
+</section>
+
+<footer class="band small mute">
+<div class="wrap">依 Hagiwo「FV‑1 DSP multi‑effect」（2021）研究並重新設計；FV‑1 腳位與建議線路取自 Spin Semiconductor SPN1001 datasheet（2017‑08‑29 版）。軌道內距、零件尺寸為常見值，以實際機箱與零件為準。</div>
+</footer>
+
+<script>
+{
+const NS='http://www.w3.org/2000/svg';
+const W=50.5,H=128.5,PT=10.25,PB=118.25,PX0=1.75,PX1=50.35;
+const parts=[
+ {n:'IN L',t:'jack',x:6.6,y:18.3,hole:'Ø6'},
+ {n:'IN R',t:'jack',x:19.1,y:18.3,hole:'Ø6'},
+ {n:'OUT L',t:'jack',x:31.6,y:18.3,hole:'Ø6'},
+ {n:'OUT R',t:'jack',x:44.1,y:18.3,hole:'Ø6'},
+ {n:'顯示視窗',t:'win',x:18.25,y:59.1,w:32,h:42,hole:'32×42'},
+ {n:'SELECT',t:'enc',x:42.6,y:33.0,hole:'Ø7'},
+ {n:'BANK',t:'btn',x:42.6,y:46.4,hole:'Ø5'},
+ {n:'DRY/WET',t:'pot',x:42.6,y:57.2,hole:'Ø7'},
+ {n:'PROG CV',t:'jack',x:42.6,y:76.2,hole:'Ø6'},
+ {n:'USB‑C',t:'usb',x:43.5,y:85.6,hole:'9.4×3.8'},
+ {n:'CLIP',t:'led',x:41.5,y:91.2,hole:'Ø3.2',c:'#ff3b2f'},
+ {n:'TRIG LED',t:'led',x:47.0,y:91.2,hole:'Ø3.2',c:'#3cc47c'},
+ {n:'POT1',t:'pot',x:8.3,y:93.7,hole:'Ø7'},
+ {n:'POT2',t:'pot',x:20.8,y:93.7,hole:'Ø7'},
+ {n:'POT3',t:'pot',x:33.3,y:93.7,hole:'Ø7'},
+ {n:'CV1',t:'jack',x:6.6,y:111.75,hole:'Ø6'},
+ {n:'CV2',t:'jack',x:19.1,y:111.75,hole:'Ø6'},
+ {n:'CV3',t:'jack',x:31.6,y:111.75,hole:'Ø6'},
+ {n:'TRIG',t:'jack',x:44.1,y:111.75,hole:'Ø6'}
+];
+const kind={win:'顯示窗',enc:'EC11E 編碼器',pot:'RV09 9 mm',jack:'Thonkiconn',led:'3 mm LED',btn:'按鈕',usb:'USB‑C 垂直'};
+const tb=document.querySelector('#ptab tbody');
+tb.innerHTML=parts.map(p=>`<tr><td>${p.n}</td><td>${kind[p.t]}</td><td class="n">${p.x.toFixed(1)}</td><td class="n">${p.y.toFixed(1)}</td><td class="n">${p.hole}</td></tr>`).join('');
+const svg=document.getElementById('panel');
+const lbl=(x,y,t,o={})=>`<text x="${x}" y="${y}" font-size="${o.s||2.4}" text-anchor="${o.a||'middle'}" fill="${o.f||'var(--hole)'}" font-weight="${o.w||600}">${t}</text>`;
+function part(p){
+ let s='';
+ if(p.t==='win'){s+=`<rect x="${p.x-p.w/2}" y="${p.y-p.h/2}" width="${p.w}" height="${p.h}" rx="1" fill="#0b0d10"/>`;
+  s+=`<text x="${p.x-p.w/2+2}" y="${p.y-2.5}" font-size="3.1" fill="#9fd8ff" font-weight="700">Shimmer</text><text x="${p.x-p.w/2+2}" y="${p.y+1}" font-size="2.2" fill="#9fd8ff">B12 · P3  rev time</text>`;
+  [0,1,2].forEach(i=>{s+=`<rect x="${p.x+3}" y="${p.y+2.6+i*1.7}" width="${[9,5,7][i]}" height="1" fill="#9fd8ff"/>`});
+  s+=lbl(p.x,p.y-p.h/2-2,'FV‑1 FX ADV',{s:2.6,w:700});}
+ else if(p.t==='pot'||p.t==='enc'){const r=p.t==='enc'?6.5:6;
+  s+=`<circle cx="${p.x}" cy="${p.y}" r="${r}" fill="#1b1d20"/><circle cx="${p.x}" cy="${p.y}" r="${r-1.4}" fill="#2a2d31"/>`;
+  if(p.t==='enc'){for(let i=0;i<24;i++){const a=i*Math.PI/12;s+=`<line x1="${p.x+Math.cos(a)*(r-.9)}" y1="${p.y+Math.sin(a)*(r-.9)}" x2="${p.x+Math.cos(a)*r}" y2="${p.y+Math.sin(a)*r}" stroke="#555a60" stroke-width=".3"/>`}}
+  s+=`<line x1="${p.x}" y1="${p.y}" x2="${p.x+(r-1.2)*Math.cos(-2.2)}" y2="${p.y+(r-1.2)*Math.sin(-2.2)}" stroke="#f2f2f2" stroke-width=".8" stroke-linecap="round"/>`;
+  s+=lbl(p.x,p.y-r-1.2,p.n);}
+ else if(p.t==='jack'){
+  s+=`<polygon points="${[0,1,2,3,4,5].map(i=>{const a=i*Math.PI/3+Math.PI/6;return (p.x+4*Math.cos(a)).toFixed(2)+','+(p.y+4*Math.sin(a)).toFixed(2)}).join(' ')}" fill="#d7dadd" stroke="#8d939a" stroke-width=".3"/><circle cx="${p.x}" cy="${p.y}" r="2.6" fill="#16181b"/>`;
+  const io=p.n.startsWith('OUT');
+  s+=lbl(p.x,p.y-5.1,p.n,io?{f:'var(--red)'}:{});}
+ else if(p.t==='led'){s+=`<circle cx="${p.x}" cy="${p.y}" r="1.6" fill="${p.c}" stroke="#222" stroke-width=".2"/>`+lbl(p.x,p.y+3.9,p.n.replace(' LED',''),{s:1.7});}
+ else if(p.t==='btn'){s+=`<circle cx="${p.x}" cy="${p.y}" r="3" fill="#2a2d31" stroke="#111" stroke-width=".3"/>`+lbl(p.x,p.y-5.1,p.n);}
+ else if(p.t==='usb'){s+=`<rect x="${p.x-4.7}" y="${p.y-1.9}" width="9.4" height="3.8" rx="1.9" fill="#0f1113"/><rect x="${p.x-3.2}" y="${p.y-.5}" width="6.4" height="1" rx=".5" fill="#6b7178"/>`+lbl(p.x,p.y-2.6,'USB',{s:1.8});}
+ return s;
+}
+function draw(){
+ const showB=document.getElementById('tBehind').checked,showP=document.getElementById('tPcb').checked,showD=document.getElementById('tDim').checked;
+ let s=`<defs><pattern id="rz" width="2" height="2" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="2" stroke="var(--panelEdge)" stroke-width=".35"/></pattern>
+ <marker id="dm" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3" markerHeight="3" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--red)"/></marker></defs>`;
+ s+=`<rect x="0" y="0" width="${W}" height="${H}" fill="var(--panel)" stroke="var(--panelEdge)" stroke-width=".3"/>`;
+ s+=`<rect x="0" y="0" width="${W}" height="10" fill="url(#rz)"/><rect x="0" y="${H-10}" width="${W}" height="10" fill="url(#rz)"/>`;
+ [[7.5,3],[43.06,3],[7.5,125.5],[43.06,125.5]].forEach(([x,y])=>{s+=`<rect x="${x-2.75}" y="${y-1.6}" width="5.5" height="3.2" rx="1.6" fill="var(--hole)"/>`});
+ if(showP){s+=`<rect x="${PX0}" y="${PT}" width="${PX1-PX0}" height="${PB-PT}" fill="none" stroke="var(--pcb)" stroke-width=".55" stroke-dasharray="2 1.2"/>`;}
+ if(showB){
+  s+=`<rect x="0.25" y="24.7" width="36" height="63.2" fill="none" stroke="var(--mute)" stroke-width=".35" stroke-dasharray="1.2 .8"/>`;
+  s+=`<g fill="var(--mute)">${[0,1,2,3,4,5,6,7].map(i=>`<circle cx="${(9.36+i*2.54).toFixed(2)}" cy="85.9" r=".45"/>`).join('')}</g>`;
+  s+=`<rect x="2.35" y="24.85" width="26.5" height="37.1" fill="none" stroke="var(--pcb)" stroke-width=".3" stroke-dasharray=".8 .6"/><text x="15.6" y="60.4" font-size="1.8" fill="var(--pcb)" text-anchor="middle">RP2350B 模組（前板背面）</text>`;
+  s+=`<rect x="2.55" y="62.35" width="21.4" height="12.6" fill="none" stroke="var(--pcb)" stroke-width=".3" stroke-dasharray=".8 .6"/><text x="13.25" y="73.9" font-size="1.8" fill="var(--pcb)" text-anchor="middle">板間座</text>`;
+ }
+ s+=parts.map(part).join('');
+ if(showD){
+  s+=`<line x1="0" y1="-4" x2="${W}" y2="-4" stroke="var(--red)" stroke-width=".3" marker-start="url(#dm)" marker-end="url(#dm)"/>`+lbl(W/2,-5.2,'50.5 (10HP)',{f:'var(--red)',s:2.6});
+  s+=`<line x1="-4" y1="0" x2="-4" y2="${H}" stroke="var(--red)" stroke-width=".3" marker-start="url(#dm)" marker-end="url(#dm)"/>`;
+  s+=`<text x="-5.5" y="${H/2}" font-size="2.6" fill="var(--red)" text-anchor="middle" transform="rotate(-90 -5.5 ${H/2})" font-weight="600">128.5</text>`;
+  s+=`<line x1="${W+4}" y1="${PT}" x2="${W+4}" y2="${PB}" stroke="var(--pcb)" stroke-width=".35" marker-start="url(#dm)" marker-end="url(#dm)"/>`;
+  s+=`<text x="${W+6}" y="${(PT+PB)/2}" font-size="2.6" fill="var(--pcb)" text-anchor="middle" transform="rotate(90 ${W+6} ${(PT+PB)/2})" font-weight="700">PCB 108 (y 10.25–118.25)</text>`;
+  s+=`<text x="${W+3}" y="6" font-size="2.2" fill="var(--mute)">軌道區</text><text x="${W+3}" y="${H-4}" font-size="2.2" fill="var(--mute)">軌道區</text>`;
+  [18.3,33.0,46.4,57.2,76.2,85.6,91.2,111.75].forEach(y=>{s+=`<line x1="${W}" y1="${y}" x2="${W+1.5}" y2="${y}" stroke="var(--mute)" stroke-width=".25"/><text x="${W+11}" y="${y+.8}" font-size="2" fill="var(--mute)" text-anchor="start">y ${y}</text>`});
+ }
+ svg.innerHTML=s;
+}
+['tBehind','tPcb','tDim'].forEach(id=>document.getElementById(id).addEventListener('change',draw));
+draw();
+}
+</script>
+</body>
+</html>

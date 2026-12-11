@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "FV1_Adv")(type "KiCad")(uri "${KIPRJMOD}/FV1_Adv.pretty")(options "")(descr "FV-1 FX Adv project footprints"))
+)

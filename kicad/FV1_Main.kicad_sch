@@ -1,0 +1,330 @@
+(kicad_sch
+	(version 20250114)
+	(generator "eeschema")
+	(generator_version "9.0")
+	(uuid 3ac0084c-42ae-5b88-9d0a-db6a1e19de77)
+	(paper "A3")
+	(title_block
+		(title "FV-1 FX Adv - main board")
+		(company "FV-1 FX Adv (after Hagiwo FV-1 module)")
+		(rev "0.1")
+	)
+	(lib_symbols)
+	(sheet
+		(at 30 40)
+		(size 90 30)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0.0000)
+		)
+		(uuid 0eee259f-2fcc-5a1e-a9df-2721e202c3d8)
+		(property "Sheetname" "POWER"
+			(at 30 39.3 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "power.kicad_sch"
+			(at 30 70.6 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "FV1_Main"
+				(path "/3ac0084c-42ae-5b88-9d0a-db6a1e19de77"
+					(page "2")
+				)
+			)
+		)
+	)
+	(text "Power: Eurorack +/-12V, 5V, FV-1 3.3VA LDO, USB VBUS OR-ing"
+		(exclude_from_sim no)
+		(at 32 55 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid 8018f329-f49c-5c7d-a914-d7193f4cd91c)
+	)
+	(sheet
+		(at 140 40)
+		(size 90 30)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0.0000)
+		)
+		(uuid b98715b6-b4c1-5d4c-9db1-48836f91f9ca)
+		(property "Sheetname" "FV1"
+			(at 140 39.3 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "fv1.kicad_sch"
+			(at 140 70.6 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "FV1_Main"
+				(path "/3ac0084c-42ae-5b88-9d0a-db6a1e19de77"
+					(page "3")
+				)
+			)
+		)
+	)
+	(text "FV-1 DSP core (program select + EEPROM bus driven by RP2350)"
+		(exclude_from_sim no)
+		(at 142 55 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid 222f17af-8b5e-5fe5-841c-98725bfc7ef9)
+	)
+	(sheet
+		(at 250 40)
+		(size 90 30)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0.0000)
+		)
+		(uuid 071aca33-b8ca-54d7-ad30-fa850d585948)
+		(property "Sheetname" "AUDIO"
+			(at 250 39.3 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "audio.kicad_sch"
+			(at 250 70.6 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "FV1_Main"
+				(path "/3ac0084c-42ae-5b88-9d0a-db6a1e19de77"
+					(page "4")
+				)
+			)
+		)
+	)
+	(text "Stereo audio (+/-12V): input scaling, FV-1 interface, DRY/WET buffer, output gain"
+		(exclude_from_sim no)
+		(at 252 55 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid caf42b52-7cb3-5828-9c27-4a85079596fb)
+	)
+	(sheet
+		(at 30 90)
+		(size 90 30)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0.0000)
+		)
+		(uuid 9fae027e-e756-5fb1-af36-bd6d9efb201c)
+		(property "Sheetname" "B2B_MAIN"
+			(at 30 89.3 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "b2b_main.kicad_sch"
+			(at 30 120.6 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "FV1_Main"
+				(path "/3ac0084c-42ae-5b88-9d0a-db6a1e19de77"
+					(page "5")
+				)
+			)
+		)
+	)
+	(text "Board-to-board connectors (main board: pinheader)"
+		(exclude_from_sim no)
+		(at 32 105 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid 825d564d-7a07-5cdf-8ffa-5776161cc624)
+	)
+	(text "MAIN board  (Eurorack power, FV-1, op-amps; headers to front board)"
+		(exclude_from_sim no)
+		(at 30 160 0)
+		(effects
+			(font
+				(size 1.6 1.6)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid 1c398917-ceca-57f8-80fc-f6323eb2fa49)
+	)
+	(text "FV-1 FX Adv  -  derived from Hagiwo 'FV-1 DSP multi-effect' (note.com/solder_state, 2021)"
+		(exclude_from_sim no)
+		(at 30 166 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid 59886d90-a2f6-5927-b9c5-7b3e2e83a65a)
+	)
+	(text "Changes vs. original: RP2350B-MINI-A module (RP2350B, 16MB flash) replaces Arduino Nano; it serves the FV-1 EEPROM bus as a PIO I2C target"
+		(exclude_from_sim no)
+		(at 30 172 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid 0ebbf23e-fafe-510f-84e7-1b07a86de6fe)
+	)
+	(text "  (addr 0x50, ~250-380 kHz, no clock stretching) from a 16 MB QSPI library -> thousands of programs instead of 16; optional real 24LC32A (DNP) as fallback."
+		(exclude_from_sim no)
+		(at 30 178 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid f5afb1a3-abcf-5c15-b837-293fe86be13e)
+	)
+	(text "Stereo I/O on +/-12V TL074/TL072 (original: mono, single-supply Vin/2 bias). POT+CV summed passively and clamped"
+		(exclude_from_sim no)
+		(at 30 184 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid 301a442d-21db-59fa-8477-125d262d0e66)
+	)
+	(text "  straight into FV-1 POT0-2 (no PWM, no 5V overdrive); RP2350 ADC only monitors them for the SPI colour display."
+		(exclude_from_sim no)
+		(at 30 190 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid 9bec3bf7-4a2c-5a00-b9eb-f8d05686b4ad)
+	)
+	(text "RP2350 ADC GP44-47 sample INAMP L/R and OUT L/R (AC coupled, passive bias) for the display's VU meters, scope and spectrum."
+		(exclude_from_sim no)
+		(at 30 196 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid ed3ea3a9-1aa0-514e-a974-e5fa5513a237)
+	)
+	(text "Power: Eurorack 10-pin, reverse protected, +12V->L78M05->5V, diode-OR with USB VBUS, AP2112K-3.3 for FV-1; module LDO for digital 3V3."
+		(exclude_from_sim no)
+		(at 30 202 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid 48d32dea-e7d3-5135-86b9-dd07d2731ab3)
+	)
+	(text "Panel USB-C: firmware (UF2) + program library (USB MSC). USB VBUS never back-feeds the rack."
+		(exclude_from_sim no)
+		(at 30 208 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid 52079d43-d64b-58cd-9743-f281be7b658c)
+	)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+)
