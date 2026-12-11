@@ -8,3 +8,6 @@ _autosave-*
 __pycache__/
 *.pyc
 .DS_Store
+# Third-party 3D models (redistribution rights unclear; see README)
+kicad/3d/RP2350B-MINI-A.step
+kicad/3d/GMT020-02_2.0in_ST7789_240x320.step
