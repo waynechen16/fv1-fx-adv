@@ -391,12 +391,11 @@ footer{border-top:1px solid var(--rule)}
         <li><b>主題「回聲」</b>：五線譜從左邊進入螢幕上方，先是一個脈衝，接著越來越小的重複（FV‑1 的延遲），最後收進 SELECT；SELECT 周圍有放射線。螢幕外一圈金框，SELECT、MIX、POT 1–3 外各一圈金環，螢幕與 SELECT 向外擴散同心圓暗紋，再撒金點。每個插孔下有半徑 5 mm 的金環，插孔螺帽壓在上面，讓正面鋪銅經插孔外殼接地。</li>
         <li>字樣是 DIN Condensed 斜體與 Futura 的外框（不是 KiCad 筆劃字）。背面印版本、CERN‑OHL‑S‑2.0 與 repo 網址。DRC 0 錯誤。</li>
         <li><b>下單一定要選</b>：黑色防焊、白字、<b>沉金（ENIG）</b>。噴錫是銀色、表面不平，細金線會糊掉。Gerber：<code>fab/FV1_Panel/FV1_Panel_gerber.zip</code>。舊的素面版本可用 <code>gen_panel.py</code> 重新產生成 <code>FV1_Panel_plain.kicad_pcb</code>。</li>
-        <li>組合 3D 圖裡的面板仍是 Blender 畫的素面版本，還沒換成這個圖案。</li>
       </ul>
     </div>
     <figure><img src="panel_pcb_top.png" alt="FV1_Panel PCB render, front side" style="width:100%;max-width:240px;border-radius:6px"><figcaption>面板 PCB 正面（KiCad 算圖把沉金畫成亮黃、黑防焊偏褐，實物是金色與黑色）。</figcaption></figure>
   </div>
-  <p>兩片板由 KiCad 匯出 3D（含零件、銅箔、防焊、絲印，DNP 不顯示），以面板左上角為共同原點，在 Blender 中依實際間距疊起來：面板 2 mm；面板背面到前板正面 10 mm；前板 1.6 mm；板間 11 mm（母座 8.5＋排針塑膠 2.5），三根 M3 支柱。</p>
+  <p>兩片板由 KiCad 匯出 3D（含零件、銅箔、防焊、絲印，DNP 不顯示），以面板左上角為共同原點，在 Blender 中依實際間距疊起來：面板 1.6 mm（面板 PCB 本身的 3D，防焊與沉金顏色在 Blender 裡調成實物的黑與金）；面板背面到前板正面 10 mm；前板 1.6 mm；板間 11 mm（母座 8.5＋排針塑膠 2.5），三根 M3 支柱。</p>
   <div class="two">
     <figure><img src="img/assembly_front.jpg" alt="Assembled FV-1 FX Adv, front three-quarter view" style="width:100%;max-width:460px;border-radius:6px"><figcaption>正面：10HP 面板、2.0″ 螢幕視窗、PJ398SM 插孔與螺帽、EC11 編碼器、RV09 滾花軸。</figcaption></figure>
     <figure><img src="img/assembly_rear.jpg" alt="Assembled FV-1 FX Adv, rear three-quarter view" style="width:100%;max-width:460px;border-radius:6px"><figcaption>背面：主板背面的 FV‑1、運放、微調與 10 pin 電源座。</figcaption></figure>

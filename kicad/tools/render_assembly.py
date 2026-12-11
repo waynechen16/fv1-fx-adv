@@ -1,11 +1,11 @@
 """Assembled 3D view of FV-1 FX Adv: 10HP panel + front board + main board, rendered with Blender.
 
-Run:  Blender --background --python tools/render_assembly.py -- <dir with Front.glb / Main.glb> <out dir>
+Run:  Blender --background --python tools/render_assembly.py -- <dir with Front.glb / Main.glb / Panel.glb> <out dir>
 The GLBs come from kicad-cli (see docs): `pcb export glb --user-origin 98.25x39.75mm ...`, so both boards share
 the panel's top-left corner as origin (x right, y down = -Y here, F side = +Z).
-Stack (mm): panel front z = +2, panel back z = 0; front board F surface z = -10 (jack bodies / USB-C reach the panel);
+Stack (mm): panel front z = +1.6, panel back z = 0; front board F surface z = -10 (jack bodies / USB-C reach the panel);
 main board F surface 11 mm further back (8.5 mm socket + 2.5 mm header plastic), joined by M3 standoffs.
-The panel (holes, legends) is modelled here; jacks, pots, the encoder, the USB-C and the 2.0" display come from the board GLB.
+The panel is FV1_Panel's own GLB (black mask, ENIG art, silk: kicad-cli takes the colours from its stackup); jacks, pots, the encoder, the USB-C and the 2.0" display come from the board GLB.
 Writes assembly_front.png, assembly_side.png, assembly_rear.png and assembly.glb (Draco) to <out dir>."""
 import bpy, bmesh, math, os, sys
 from mathutils import Vector
@@ -14,7 +14,7 @@ argv = sys.argv[sys.argv.index("--") + 1:]
 SRC, OUT = argv[0], argv[1]
 os.makedirs(OUT, exist_ok=True)
 MM = 0.001
-PW, PH, PT = 50.5, 128.5, 2.0            # 10HP panel
+PW, PH, PT = 50.5, 128.5, 1.6            # 10HP panel (FV1_Panel.kicad_pcb, 1.6 mm FR4)
 GLB_F = 1.55                            # F copper surface height in kicad-cli's GLB (1.6 mm board)
 FRONT_Z, MAIN_Z = -10.0, -22.6           # F surfaces (front board 1.6 thick: back at -11.6; + 11 mm)
 
@@ -72,57 +72,31 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
 
 # ---------------------------------------------------------------- boards
-for name, z in (("Front", FRONT_Z), ("Main", MAIN_Z)):
+for name, z in (("Front", FRONT_Z), ("Main", MAIN_Z), ("Panel", PT)):
     before = set(bpy.data.objects)
     bpy.ops.import_scene.gltf(filepath=os.path.join(SRC, name + ".glb"))
     new = [o for o in bpy.data.objects if o not in before]
     for o in new:
         if o.parent is None:      # KiCad's GLB has the board's B surface at z 0 and its F surface at +1.55
             o.location.z += (z - GLB_F) * MM
+    if name == "Panel":                       # kicad-cli gives the mask alpha 0.83: over the gold-coloured copper it reads pale.
+        for m in {sl.material for o in new if o.type == "MESH" for sl in o.material_slots if sl.material}:
+            bs = m.node_tree.nodes.get("Principled BSDF")
+            c = tuple(bs.inputs["Base Color"].default_value)[:3]
+            if max(c) < .1:                       # black mask: nearly opaque, a little gloss (opaque: in this light the tone lines would only wash it out)
+                bs.inputs["Base Color"].default_value = (.010, .009, .008, 1); bs.inputs["Alpha"].default_value = 1.0
+                bs.inputs["Roughness"].default_value = .55; bs.inputs["Specular"].default_value = .15
+                m.blend_method = "OPAQUE"
+                for o in new:                     # lift the mask off the copper a hair: no z-fighting speckle
+                    if o.type == "MESH" and any(sl.material == m for sl in o.material_slots):
+                        o.location.z += .004 * MM
+            elif c[0] > .6 and c[2] < .1:         # exposed ENIG
+                bs.inputs["Base Color"].default_value = (.92, .56, .06, 1); bs.inputs["Metallic"].default_value = .35
+                bs.inputs["Roughness"].default_value = .35
 
-# ---------------------------------------------------------------- panel with holes and legends
-black = mat("panel", (0.025, 0.025, 0.028), metal=0.0, rough=0.6, spec=0.15)
-white = mat("legend", (0.92, 0.92, 0.9), rough=0.6)
+# ---------------------------------------------------------------- materials (the panel itself is Panel.glb, imported above)
 alu = mat("alu", (0.8, 0.8, 0.82), metal=1.0, rough=0.25)
-knobm = mat("knob", (0.05, 0.05, 0.05), rough=0.5, spec=0.25)
 brass = mat("brass", (0.78, 0.6, 0.25), metal=1.0, rough=0.3)
-panel = box(PW, PH, PT, P(PW / 2, PH / 2, PT / 2), "panel", black)
-cut = []
-for _, t, x, y in PARTS:
-    if t == "usb":
-        cut.append(box(9.4, 3.8, 10, P(x, y, 1), "c"))
-    else:
-        cut.append(cyl(HOLE[t] / 2, 10, P(x, y, 1), 32, "c"))
-cut.append(box(WIN[2], WIN[3], 10, P(WIN[0], WIN[1], 1), "c"))
-for x, y in RAIL:
-    cut.append(box(5.2, 3.2, 10, P(x, y, 1), "c"))
-cutter = join(cut, "cutter")
-mod = panel.modifiers.new("holes", "BOOLEAN"); mod.operation = "DIFFERENCE"; mod.object = cutter
-bpy.context.view_layer.objects.active = panel; bpy.ops.object.modifier_apply(modifier="holes")
-bpy.data.objects.remove(cutter)
-
-
-def text(s, x, y, size=1.9, bold=False):
-    bpy.ops.object.text_add(location=P(x, y, PT + 0.01))
-    o = bpy.context.object; o.data.body = s; o.data.size = size * MM
-    o.data.align_x = "CENTER"; o.data.align_y = "CENTER"; o.data.extrude = 0.02 * MM
-    if bold: o.data.space_character = 1.1
-    o.data.materials.append(white)
-    return o
-
-
-BELOW = {"jack": 5.6, "enc": 6.6, "pot": 6.6, "btn": 3.8}   # same legend layout as tools/gen_panel.py
-for n, t, x, y in PARTS:
-    if t == "usb":
-        text("USB", x, y - 3.4, 1.3)
-    elif t == "led":
-        text(n, x, y + 3.2, 1.3)
-    elif y > 105 or n == "PROG CV":
-        text(n, x, y - 5.6, 1.6)
-    else:
-        text(n, x, y + BELOW[t], 1.6)
-text("FV-1 FX", PW / 2, 7.0, 2.6, bold=True)
-text("ADV", PW / 2, 123.0, 2.0, bold=True)
 
 # ---------------------------------------------------------------- hardware on the panel
 for n, t, x, y in PARTS:
