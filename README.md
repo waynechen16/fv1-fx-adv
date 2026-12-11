@@ -66,4 +66,14 @@ docs/    設計研究文件 index.html、線路圖與組裝圖 PDF、互動式 B
 
 ## 授權
 
-尚未指定授權。
+Copyright Wayne Chen 2026.
+
+本專案的硬體設計（線路圖、PCB、面板、打樣檔、3D 模型與產生它們的腳本）以 **CERN Open Hardware Licence Version 2 – Strongly Reciprocal（CERN‑OHL‑S‑2.0）** 授權，全文見 [`LICENSE`](LICENSE)。
+
+You may redistribute and modify this source and make products using it under the terms of the CERN-OHL-S v2 (https://ohwr.org/cern_ohl_s_v2.txt).
+
+This source is distributed WITHOUT ANY EXPRESS OR IMPLIED WARRANTY, INCLUDING OF MERCHANTABILITY, SATISFACTORY QUALITY AND FITNESS FOR A PARTICULAR PURPOSE. Please see the CERN-OHL-S v2 for applicable conditions.
+
+Source location: https://github.com/waynechen16/fv1-fx-adv
+
+散布或販售依本設計製作的硬體時，須依授權條款提供修改後的完整原始設計檔，並保留上面的版權、授權與來源位置聲明。原作者 Hagiwo 的原始設計不在本授權範圍內。
