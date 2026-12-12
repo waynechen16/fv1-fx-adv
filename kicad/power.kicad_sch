@@ -2722,7 +2722,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "SS14"
+		(property "Value" "1N5819WS"
 			(at 78.74 41.91 0)
 			(effects
 				(font
@@ -2849,7 +2849,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "SS14"
+		(property "Value" "1N5819WS"
 			(at 116.84 41.91 0)
 			(effects
 				(font
@@ -4618,7 +4618,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "SS14"
+		(property "Value" "1N5819WS"
 			(at 35.56 110.49 0)
 			(effects
 				(font
@@ -4745,7 +4745,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "SS14"
+		(property "Value" "1N5819WS"
 			(at 68.58 110.49 0)
 			(effects
 				(font
@@ -5203,7 +5203,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "AP2112K-3.3 (FV-1)"
+		(property "Value" "ADP150AUJZ-3.3 (FV-1)"
 			(at 160.02 110.49 0)
 			(effects
 				(font

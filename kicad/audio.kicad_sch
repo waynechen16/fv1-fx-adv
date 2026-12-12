@@ -3115,7 +3115,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "BAT54S"
+		(property "Value" "BAT54SLT1G"
 			(at 218.44 41.91 0)
 			(effects
 				(font
@@ -5070,7 +5070,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "BAT54S"
+		(property "Value" "BAT54SLT1G"
 			(at 218.44 158.75 0)
 			(effects
 				(font

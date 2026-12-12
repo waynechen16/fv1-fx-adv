@@ -108,7 +108,7 @@ footer{border-top:1px solid var(--rule)}
   <table class="stack">
     <thead><tr><th>區塊</th><th>Hagiwo 原設計</th><th>問題</th><th>本設計</th></tr></thead>
     <tbody>
-      <tr><td>電源</td><td>9–12V 或 USB 5V 以開關選擇 → LM2940T‑33 直降 3.3V；47k/47k 產生 Vin/2 偏壓</td><td>12V→3.3V 在 LDO 約耗 1 W；開關選錯會傷 USB</td><td>Eurorack 10p，SS14 防反接，L78M05 → 二極體 OR → 兩顆 AP2112K‑3.3（FV‑1 專用 / 數位）</td></tr>
+      <tr><td>電源</td><td>9–12V 或 USB 5V 以開關選擇 → LM2940T‑33 直降 3.3V；47k/47k 產生 Vin/2 偏壓</td><td>12V→3.3V 在 LDO 約耗 1 W；開關選錯會傷 USB</td><td>Eurorack 10p，1N5819WS 防反接，L78M05 → 二極體 OR → ADP150‑3.3（FV‑1 專用；數位 3.3V 由模組 LDO 提供）</td></tr>
       <tr><td>音訊輸入</td><td>1M 對地、4.7µF、100k、TL072 反相放大（100k 半可變回授），單電源 Vin/2</td><td>單電源只能處理約 ±5V；單聲道</td><td>±12V TL074 反相放大，增益 0.22–1.22 可調；R 輸入 normal 到 L；datasheet 建議的 1k + 1nF C0G</td></tr>
       <tr><td>DRY/WET</td><td>50k 電位器兩端各串 10k，接 TL072 反相輸出級（100k 半可變）</td><td>—</td><td>雙聯 B50k 線性交叉淡化 → 緩衝 → ×3.3 輸出（3 Vpp → 10 Vpp），~22 kHz 低通</td></tr>
       <tr><td>POT0–2</td><td>Nano D11/D10/D3 Fast PWM → 22k + 0.22µF → FV‑1；POT 與 CV 在程式內相加，<code>map(x,0,1023,0,150)</code></td><td>兩路相加最大 2046，<code>map()</code> 不限幅，PWM 可超過 150 → 超過 FV‑1 的 AVDD+0.5 V 上限</td><td>被動 100k/100k 加總 + BAT54S 箝位到 3.3VA，直接進 POT 腳（10 MΩ 輸入）；RP2350 ADC 只做顯示</td></tr>
@@ -187,7 +187,7 @@ footer{border-top:1px solid var(--rule)}
     <div class="scroll"><table>
       <thead><tr><th>板 / 子圖</th><th>內容</th></tr></thead>
       <tbody>
-        <tr><td class="k">主板 POWER</td><td>Eurorack 2×5、SS14 防反接、L78M05、5V 二極體 OR（機箱 / VBUS）、AP2112K‑3.3（FV‑1 專用；數位 3.3V 由模組 LDO 提供）</td></tr>
+        <tr><td class="k">主板 POWER</td><td>Eurorack 2×5、1N5819WS 防反接、L78M05、5V 二極體 OR（機箱 / VBUS）、ADP150AUJZ‑3.3（FV‑1 專用；數位 3.3V 由模組 LDO 提供）</td></tr>
         <tr><td class="k">主板 FV1</td><td>FV‑1、去耦、REFP/MID、32.768 kHz（CL 12.5 pF）、T0/S0–S2 下拉、CLIP 上拉、S0–S2／T0／CLIP 各串 1k（兩組 3.3V 上電順序不同時限流）、EEPROM I²C 2.2k 上拉 ×2（必焊）、24LC32A（DNP）</td></tr>
         <tr><td class="k">主板 AUDIO</td><td>立體聲輸入放大 + 增益微調（回授 33p C0G）、FV‑1 輸入/輸出網路（輸入腳 BAT54S 箝位到 +3.3VA）、輸出放大（DRY/WET 電位器在前板）</td></tr>
         <tr><td class="k">前板 PANEL_IO</td><td>IN/OUT 插孔（輸入 100k 下拉 R24／R25 改不焊：插孔開關已接地或跳接，保持 100k 輸入阻抗）、DRY/WET 雙聯電位器</td></tr>
@@ -349,9 +349,9 @@ footer{border-top:1px solid var(--rule)}
         <li><b>板間排針（正面，朝前板）</b>：J16（2×8）、J17（2×7）用原廠排針，腳本自動找出讓同號腳對同號腳的旋轉角，並逐腳核對 30 支腳與前板母座一致。</li>
         <li><b>其他零件全在背面</b>：
           <ul>
-            <li>上方：FV‑1（SOIC‑28W）、晶振、24LC32A（不焊）、AP2112K‑3.3，兩個輸入增益微調 RV1／RV2。</li>
+            <li>上方：FV‑1（SOIC‑28W）、晶振、24LC32A（不焊）、ADP150AUJZ‑3.3，兩個輸入增益微調 RV1／RV2。</li>
             <li>中間：板間排針；右側 TL074、TL072。</li>
-            <li>下方：Eurorack 2×5 電源座、SS14、電解電容、L78M05（DPAK）。</li>
+            <li>下方：Eurorack 2×5 電源座、D1–D4 蕭特基（BOM 已改 1N5819WS SOD‑323，板上焊盤仍是 SMA，待改板）、電解電容、L78M05（DPAK）。</li>
           </ul>
         </li>
         <li><b>佈線</b>：Freerouting 一次全部接通，84 個過孔；WET_R 有一段被縮到 0.15 mm，已改回 0.2 mm 並重跑 DRC。主板新增的 1k 串聯電阻（S0–S2、T0、CLIP）與 FV‑1 輸入箝位 BAT54S 都在 FV‑1 旁。</li>
@@ -414,7 +414,7 @@ footer{border-top:1px solid var(--rule)}
         <li><b>互動式 BOM</b>：<a href="bom/FV1_Front_ibom.html" target="_blank">前板 iBOM</a>（50 種、102 顆）、<a href="bom/FV1_Main_ibom.html" target="_blank">主板 iBOM</a>（33 種、78 顆）。點清單會在板圖上標出位置；不焊零件不列。</li>
         <li><b>欄位</b>：Value、Footprint、Part、Fit、JLCPCB Quote、Unit price、Total、Sourced website、Note，勾選框 Sourced／Placed，與 Buchla 258 的 iBOM 相同。</li>
         <li><b>Fit</b>：背面 SMD 標 JLCPCB（前板 79、主板 72 顆）；FV‑1（U3，LCSC 無貨）、RP2350 模組（U7）、前板正面唯一的 USB‑C（J13）與所有插件零件標 hand。</li>
-        <li><b>LCSC 料號</b>：除 FV‑1（U3）與 RP2350 模組（U7）外都已填上，寫在 BOM 的 LCSC Part # 欄與 iBOM 的 Part 欄；以 JLCPCB 基礎庫／優先庫為先（貼片不另收換線費），對照表在 <code>kicad/tools/lcsc_map.csv</code>。擴展庫的有 USB‑C、TL074、L78M05、AP2112K、USBLC6、電解電容、1n／220p C0G、RESET 按鍵（LCSC 庫存很少）。</li>
+        <li><b>LCSC 料號</b>：除 FV‑1（U3）與 RP2350 模組（U7）外都已填上，寫在 BOM 的 LCSC Part # 欄與 iBOM 的 Part 欄；以 JLCPCB 基礎庫／優先庫為先（貼片不另收換線費），對照表在 <code>kicad/tools/lcsc_map.csv</code>。擴展庫的有 USB‑C、TL074、L78M05、ADP150、1N5819WS、BAT54SLT1G、USBLC6、電解電容、1n／220p C0G、RESET 按鍵（LCSC 庫存很少）。</li>
         <li><b>JLCPCB 報價</b>（2026‑12‑06，各 5 片，標準 PCBA、背面貼片、JLCPCB 加工藝邊；只取得報價，未加入購物車。12/11 前板加寬 1.6 mm、J11 改排針，金額可能小幅變動，下單前重新報價）：
           <div class="scroll"><table>
             <thead><tr><th>板</th><th class="n">PCB</th><th class="n">零件</th><th class="n">換線費</th><th class="n">PCBA 小計</th><th class="n">合計</th></tr></thead>
@@ -600,7 +600,7 @@ footer{border-top:1px solid var(--rule)}
           <li>找不到就用 H10.0，再墊一片 2 mm 的 FR4 小轉接板。</li>
         </ul>
       </li>
-      <li><b>電源</b>：VBUS 只經 SS14 進 5V，機箱 5V 也經 SS14，VBUS 偵測用 4.7k／6.8k 分壓（約 2.96 V；下拉 ≤ 8.2k 以避開 RP2350‑E9，也壓住 SS14 漏電造成的誤判），兩邊互不倒灌；只插 USB 時數位部分與 FV‑1 會動（±12V 類比級不動），可在桌上整理程式庫。</li>
+      <li><b>電源</b>：VBUS 只經 D4 進 5V，機箱 5V 也經 D3，VBUS 偵測用 4.7k／6.8k 分壓（約 2.96 V；下拉 ≤ 8.2k 以避開 RP2350‑E9，也壓住蕭特基漏電造成的誤判），兩邊互不倒灌；只插 USB 時數位部分與 FV‑1 會動（±12V 類比級不動），可在桌上整理程式庫。</li>
       <li><b>CC1/CC2</b> 各 5.1k 下拉宣告為裝置；D+/D− 經 USBLC6‑2SC6 ESD 保護接到模組 PAD1/PAD2（27Ω 已在模組上）。模組自己的 USB‑C 與面板並聯，機箱通電時不要插它。外殼經 1M ∥ 4.7nF 接地。</li>
     </ul>
   </div>

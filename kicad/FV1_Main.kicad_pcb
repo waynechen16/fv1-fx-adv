@@ -2595,7 +2595,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "SS14"
+		(property "Value" "1N5819WS"
 			(at 0 -2.6 180)
 			(layer "B.Fab")
 			(uuid "3ff68d06-ee5c-4c48-acea-a2db6ee4cff4")
@@ -3179,7 +3179,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "SS14"
+		(property "Value" "1N5819WS"
 			(at 0 -2.6 180)
 			(layer "B.Fab")
 			(uuid "31575eba-4d99-4e78-872d-4378eeed4858")
@@ -7878,7 +7878,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "SS14"
+		(property "Value" "1N5819WS"
 			(at 0 -2.6 180)
 			(layer "B.Fab")
 			(uuid "cad374bf-8679-40d7-a280-8ae9ffc5c6b9")
@@ -8766,7 +8766,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "BAT54S"
+		(property "Value" "BAT54SLT1G"
 			(at 0 -2.4 180)
 			(layer "B.Fab")
 			(uuid "453a2fb1-318c-44ad-b3ec-22909c95cd33")
@@ -12976,7 +12976,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "AP2112K-3.3 (FV-1)"
+		(property "Value" "ADP150AUJZ-3.3 (FV-1)"
 			(at 0 -2.4 180)
 			(layer "B.Fab")
 			(uuid "60d33860-3241-42b8-acc4-e32f31c858a5")
@@ -14049,7 +14049,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "SS14"
+		(property "Value" "1N5819WS"
 			(at 0 -2.6 180)
 			(layer "B.Fab")
 			(uuid "bae4454d-2804-4de9-bf25-a6ef3f3393c1")
@@ -15542,7 +15542,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "BAT54S"
+		(property "Value" "BAT54SLT1G"
 			(at 0 -2.4 270)
 			(layer "B.Fab")
 			(uuid "89ddec38-a546-4687-a8f9-96033bb0206d")

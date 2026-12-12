@@ -24,7 +24,7 @@ FP = {
     "C0805": "Capacitor_SMD:C_0805_2012Metric",
     "C1206": "Capacitor_SMD:C_1206_3216Metric",
     "CP": "Capacitor_SMD:CP_Elec_5x5.4",
-    "SS14": "Diode_SMD:D_SMA",
+    "SS14": "Diode_SMD:D_SMA",  # D1-D4 are now 1N5819WS: footprint -> D_SOD-323 at the next board change
     "SOT23": "Package_TO_SOT_SMD:SOT-23",
     "JACK": "Connector_Audio:Jack_3.5mm_QingPu_WQP-PJ398SM_Vertical_CircularHoles",
     "POT": "FV1_Adv:RV09_Single_Vertical_ShortTab",   # RV09 (RK09L outline, short tab pads)
@@ -133,8 +133,8 @@ def FLAG(net):
     return P("#FLG", "power:PWR_FLAG", "PWR_FLAG", "", {"1": net})
 
 
-def CLAMP(node, rail, late=False):
-    return P("D", "Diode:BAT54S", "BAT54S", FP["SOT23"], {"1": "GND", "2": rail, "3": node}, late=late)
+def CLAMP(node, rail, late=False, val="BAT54S"):
+    return P("D", "Diode:BAT54S", val, FP["SOT23"], {"1": "GND", "2": rail, "3": node}, late=late)
 
 
 def JACK(t, tn, val):
@@ -149,8 +149,8 @@ P("J", "Connector_Generic:Conn_02x05_Odd_Even", "Eurorack 2x5 (pin1 = -12V, red 
   "Connector_IDC:IDC-Header_2x05_P2.54mm_Vertical",
   {"1": "-12V_RAW", "2": "-12V_RAW", "3": "GND", "4": "GND", "5": "GND", "6": "GND",
    "7": "GND", "8": "GND", "9": "+12V_RAW", "10": "+12V_RAW"})
-P("D", "Diode:SS14", "SS14", FP["SS14"], {"1": "+12V", "2": "+12V_RAW"})
-P("D", "Diode:SS14", "SS14", FP["SS14"], {"1": "-12V_RAW", "2": "-12V"})
+P("D", "Diode:SS14", "1N5819WS", FP["SS14"], {"1": "+12V", "2": "+12V_RAW"})
+P("D", "Diode:SS14", "1N5819WS", FP["SS14"], {"1": "-12V_RAW", "2": "-12V"})
 CP("+12V", "GND", "22u/25V")
 CP("GND", "-12V", "22u/25V")
 C("+12V", "GND", "100n")
@@ -163,12 +163,12 @@ C("+12V", "GND", "330n")
 C("+5V_RACK", "GND", "100n")
 CP("+5V_RACK", "GND", "10u/16V")
 group("Diode-OR: rack 5V or USB VBUS -> +5V  (no back-feed either way)")
-P("D", "Diode:SS14", "SS14", FP["SS14"], {"1": "+5V", "2": "+5V_RACK"})
-P("D", "Diode:SS14", "SS14", FP["SS14"], {"1": "+5V", "2": "VBUS"})
+P("D", "Diode:SS14", "1N5819WS", FP["SS14"], {"1": "+5V", "2": "+5V_RACK"})
+P("D", "Diode:SS14", "1N5819WS", FP["SS14"], {"1": "+5V", "2": "VBUS"})
 C("+5V", "GND", "10u", "C0805")
 FLAG("+5V")
 group("+3.3VA = FV-1 only (quiet LDO). Digital +3V3 comes from the RP2350B-MINI-A on-module LDO (mcu sheet)")
-P("U", "Regulator_Linear:AP2112K-3.3", "AP2112K-3.3 (FV-1)", "Package_TO_SOT_SMD:SOT-23-5",
+P("U", "Regulator_Linear:AP2112K-3.3", "ADP150AUJZ-3.3 (FV-1)",  # AP2112K pinout "Package_TO_SOT_SMD:SOT-23-5",
   {"1": "+5V", "2": "GND", "3": "+5V", "4": None, "5": "+3.3VA"})
 C("+5V", "GND", "1u")
 C("+3.3VA", "GND", "10u", "C0805")
@@ -233,7 +233,7 @@ for ch, ua, ub, uo, pins_in, pins_buf, pins_out in (
     C("INAMP_%s" % ch, "FVIN_%s_AC" % ch, "2.2u X7R 25V", "C1206")
     R("FVIN_%s_AC" % ch, "FV_%sIN" % ch, "1k")
     C("FV_%sIN" % ch, "GND", "1n C0G")
-    CLAMP("FV_%sIN" % ch, "+3.3VA", late=True)   # input gain set too high: keep the FV-1 pin inside its rails
+    CLAMP("FV_%sIN" % ch, "+3.3VA", late=True, val="BAT54SLT1G")   # input gain set too high: keep the FV-1 pin inside its rails
     group("Channel %s: FV-1 output coupling (load: 47k || 50k DRY/WET = 24k >= 10k)" % ch)
     C("FV_%sOUT" % ch, "WET_%s" % ch, "4.7u X7R 25V", "C1206")
     R("WET_%s" % ch, "GND", "47k")

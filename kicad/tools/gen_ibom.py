@@ -43,9 +43,10 @@ def part(value, fp):
         return f"{size} MLCC X7R 50V" if not uf else f"{size} MLCC X5R/X7R 25V"
     if fp.startswith("CP_Elec"):
         return "鋁電解 SMD 5x5.4"
-    table = [("SS14", "SS14 蕭特基 1A 40V（SMA）"), ("BAT54S", "BAT54S 雙蕭特基（SOT-23）"), ("1N4148W", "1N4148W（SOD-123）"),
+    table = [("SS14", "SS14 蕭特基 1A 40V（SMA）"), ("1N5819WS", "JSMSEMI 1N5819WS S4 蕭特基 350mA 40V（SOD-323）"),
+             ("BAT54SLT1G", "onsemi BAT54SLT1G 雙蕭特基（SOT-23）"), ("BAT54S", "BAT54S 雙蕭特基（SOT-23）"), ("1N4148W", "1N4148W（SOD-123）"),
              ("MMBT3904", "MMBT3904 NPN（SOT-23）"), ("AO3401A", "AO3401A P-MOS（SOT-23）"), ("USBLC6", "USBLC6-2SC6 ESD"),
-             ("L78M05", "ST L78M05CDT（DPAK）"), ("AP2112K", "Diodes AP2112K-3.3TRG1"), ("FV-1", "Spin Semiconductor FV-1（SOIC-28W）"),
+             ("L78M05", "ST L78M05CDT（DPAK）"), ("AP2112K", "Diodes AP2112K-3.3TRG1"), ("ADP150", "ADI ADP150AUJZ-3.3-R7"), ("FV-1", "Spin Semiconductor FV-1（SOIC-28W）"),
              ("TL074", "TL074 SOIC-14"), ("TL072", "TL072 SOIC-8"), ("24LC32", "Microchip 24LC32A SOIC-8"),
              ("FC-135", "Epson FC-135 32.768 kHz CL 12.5 pF"), ("RP2350B", "Spotpear RP2350B-MINI-A（無 PSRAM）"),
              ("USB-C", "SHOU HAN 立式 USB-C 16P"), ("EC11E", "Alps EC11E 帶按鍵編碼器（20 mm 軸）"),
@@ -77,7 +78,8 @@ NOTE = {"R7": "I²C 上拉，必焊", "R8": "I²C 上拉，必焊",
         "D101": "FV-1 輸入箝位", "D102": "FV-1 輸入箝位", "D103": "TRIG 反向保護，陰極接 TRIG_B",
         "C19": "晶振 X2 負載，必須 C0G", "Y1": "CL 12.5 pF",
         "U1": "約 1 W，背面大面積鋪銅散熱", "J1": "pin 1 = -12V（紅線）",
-        "D1": "反接保護", "D2": "反接保護", "D3": "機箱 5V OR", "D4": "USB VBUS OR",
+        "D1": "反接保護；板上仍是 SMA 焊盤，待改 SOD-323", "D2": "反接保護；板上仍是 SMA 焊盤，待改 SOD-323",
+        "D3": "機箱 5V OR；板上仍是 SMA 焊盤，待改 SOD-323", "D4": "USB VBUS OR；板上仍是 SMA 焊盤，待改 SOD-323",
         "R47": "背光下拉 1k（模組內建上拉也關得掉）", "Q2": "背光高側開關",
         "R55": "IN 取樣 20k（R57 不焊）", "R58": "IN 取樣 20k（R60 不焊）",
         "R62": "OUT 取樣偏壓 27k/27k", "R63": "OUT 取樣偏壓 27k/27k", "R65": "OUT 取樣偏壓 27k/27k", "R66": "OUT 取樣偏壓 27k/27k",
