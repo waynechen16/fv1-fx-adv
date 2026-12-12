@@ -2228,7 +2228,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "TL074"
+		(property "Value" "TL074CDR"
 			(at 45.72 41.91 0)
 			(effects
 				(font
@@ -3550,7 +3550,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "TL074"
+		(property "Value" "TL074CDR"
 			(at 177.8 100.33 0)
 			(effects
 				(font
@@ -3689,7 +3689,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "TL072"
+		(property "Value" "TL072IDR"
 			(at 220.98 100.33 0)
 			(effects
 				(font
@@ -4183,7 +4183,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "TL074"
+		(property "Value" "TL074CDR"
 			(at 45.72 158.75 0)
 			(effects
 				(font
@@ -5505,7 +5505,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "TL074"
+		(property "Value" "TL074CDR"
 			(at 177.8 217.17 0)
 			(effects
 				(font
@@ -5644,7 +5644,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "TL072"
+		(property "Value" "TL072IDR"
 			(at 220.98 217.17 0)
 			(effects
 				(font
@@ -6138,7 +6138,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "TL074"
+		(property "Value" "TL074CDR"
 			(at 302.26 229.87 0)
 			(effects
 				(font
@@ -6346,7 +6346,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "TL072"
+		(property "Value" "TL072IDR"
 			(at 312.42 229.87 0)
 			(effects
 				(font

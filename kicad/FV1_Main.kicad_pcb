@@ -10906,7 +10906,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "TL072"
+		(property "Value" "TL072IDR"
 			(at 0 -3.4 180)
 			(layer "B.Fab")
 			(uuid "06f6594e-195e-4f03-a8e6-bbfa626d9f20")
@@ -16537,7 +16537,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "TL074"
+		(property "Value" "TL074CDR"
 			(at 0 -5.28 180)
 			(layer "B.Fab")
 			(uuid "3088f889-3fb2-49f1-a4a2-2403f8253b45")

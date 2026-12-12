@@ -222,7 +222,7 @@ for ch, ua, ub, uo, pins_in, pins_buf, pins_out in (
         ("L", 1, 2, 1, ("3", "2", "1"), ("5", "6", "7"), ("3", "2", "1")),
         ("R", 3, 4, 2, ("10", "9", "8"), ("12", "13", "14"), ("5", "6", "7"))):
     group("Channel %s: inverting input amp, gain 0.22..1.22 (trim: modular 10Vpp <-> line)" % ch)
-    P(u_a, "Amplifier_Operational:TL074", "TL074", "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
+    P(u_a, "Amplifier_Operational:TL074", "TL074CDR", "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
       {pins_in[0]: "GND", pins_in[1]: "INAMP_%s_N" % ch, pins_in[2]: "INAMP_%s" % ch}, unit=ua, fixed_ref=True)
     R("IN_%s" % ch, "INAMP_%s_N" % ch, "100k")
     R("INAMP_%s_N" % ch, "INAMP_%s_T" % ch, "22k")
@@ -238,18 +238,18 @@ for ch, ua, ub, uo, pins_in, pins_buf, pins_out in (
     C("FV_%sOUT" % ch, "WET_%s" % ch, "4.7u X7R 25V", "C1206")
     R("WET_%s" % ch, "GND", "47k")
     group("Channel %s: DRY/WET buffer + output gain x3.3 (3Vpp -> 10Vpp), LPF ~22 kHz" % ch)
-    P(u_a, "Amplifier_Operational:TL074", "TL074", "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
+    P(u_a, "Amplifier_Operational:TL074", "TL074CDR", "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
       {pins_buf[0]: "MIX_%s" % ch, pins_buf[1]: "BUF_%s" % ch, pins_buf[2]: "BUF_%s" % ch}, unit=ub, fixed_ref=True)
-    P(u_b, "Amplifier_Operational:TL072", "TL072", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+    P(u_b, "Amplifier_Operational:TL072", "TL072IDR", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
       {pins_out[0]: "GND", pins_out[1]: "OUTAMP_%s_N" % ch, pins_out[2]: "OUTAMP_%s" % ch}, unit=uo, fixed_ref=True)
     R("BUF_%s" % ch, "OUTAMP_%s_N" % ch, "10k")
     R("OUTAMP_%s_N" % ch, "OUTAMP_%s" % ch, "33k")
     C("OUTAMP_%s_N" % ch, "OUTAMP_%s" % ch, "220p C0G")
     R("OUTAMP_%s" % ch, "OUT_%s" % ch, "1k")
 group("Op-amp supplies")
-P(u_a, "Amplifier_Operational:TL074", "TL074", "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
+P(u_a, "Amplifier_Operational:TL074", "TL074CDR", "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
   {"4": "+12V", "11": "-12V"}, unit=5, fixed_ref=True)
-P(u_b, "Amplifier_Operational:TL072", "TL072", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+P(u_b, "Amplifier_Operational:TL072", "TL072IDR", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
   {"8": "+12V", "4": "-12V"}, unit=3, fixed_ref=True)
 C("+12V", "GND", "100n"); C("GND", "-12V", "100n"); C("+12V", "GND", "100n"); C("GND", "-12V", "100n")
 

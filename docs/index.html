@@ -414,7 +414,7 @@ footer{border-top:1px solid var(--rule)}
         <li><b>互動式 BOM</b>：<a href="bom/FV1_Front_ibom.html" target="_blank">前板 iBOM</a>（50 種、102 顆）、<a href="bom/FV1_Main_ibom.html" target="_blank">主板 iBOM</a>（33 種、78 顆）。點清單會在板圖上標出位置；不焊零件不列。</li>
         <li><b>欄位</b>：Value、Footprint、Part、Fit、JLCPCB Quote、Unit price、Total、Sourced website、Note，勾選框 Sourced／Placed，與 Buchla 258 的 iBOM 相同。</li>
         <li><b>Fit</b>：背面 SMD 標 JLCPCB（前板 79、主板 72 顆）；FV‑1（U3，LCSC 無貨）、RP2350 模組（U7）、前板正面唯一的 USB‑C（J13）與所有插件零件標 hand。</li>
-        <li><b>LCSC 料號</b>：除 FV‑1（U3）與 RP2350 模組（U7）外都已填上，寫在 BOM 的 LCSC Part # 欄與 iBOM 的 Part 欄；以 JLCPCB 基礎庫／優先庫為先（貼片不另收換線費），對照表在 <code>kicad/tools/lcsc_map.csv</code>。擴展庫的有 USB‑C、TL074、L78M05、ADP150、1N5819WS、BAT54SLT1G、USBLC6、電解電容、1n／220p C0G、RESET 按鍵（LCSC 庫存很少）。</li>
+        <li><b>LCSC 料號</b>：除 FV‑1（U3）與 RP2350 模組（U7）外都已填上，寫在 BOM 的 LCSC Part # 欄與 iBOM 的 Part 欄；以 JLCPCB 基礎庫／優先庫為先（貼片不另收換線費），對照表在 <code>kicad/tools/lcsc_map.csv</code>。擴展庫的有 USB‑C、TL074CDR、TL072IDR（皆 TI）、L78M05、ADP150、1N5819WS、BAT54SLT1G、USBLC6、電解電容、1n／220p C0G、RESET 按鍵（LCSC 庫存很少）。</li>
         <li><b>JLCPCB 報價</b>（2026‑12‑06，各 5 片，標準 PCBA、背面貼片、JLCPCB 加工藝邊；只取得報價，未加入購物車。12/11 前板加寬 1.6 mm、J11 改排針，金額可能小幅變動，下單前重新報價）：
           <div class="scroll"><table>
             <thead><tr><th>板</th><th class="n">PCB</th><th class="n">零件</th><th class="n">換線費</th><th class="n">PCBA 小計</th><th class="n">合計</th></tr></thead>

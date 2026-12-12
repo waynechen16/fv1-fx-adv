@@ -47,7 +47,7 @@ def part(value, fp):
              ("BAT54SLT1G", "onsemi BAT54SLT1G 雙蕭特基（SOT-23）"), ("BAT54S", "BAT54S 雙蕭特基（SOT-23）"), ("1N4148W", "1N4148W（SOD-123）"),
              ("MMBT3904", "MMBT3904 NPN（SOT-23）"), ("AO3401A", "AO3401A P-MOS（SOT-23）"), ("USBLC6", "USBLC6-2SC6 ESD"),
              ("L78M05", "ST L78M05CDT（DPAK）"), ("AP2112K", "Diodes AP2112K-3.3TRG1"), ("ADP150", "ADI ADP150AUJZ-3.3-R7"), ("FV-1", "Spin Semiconductor FV-1（SOIC-28W）"),
-             ("TL074", "TL074 SOIC-14"), ("TL072", "TL072 SOIC-8"), ("24LC32", "Microchip 24LC32A SOIC-8"),
+             ("TL074CDR", "TI TL074CDR SOIC-14"), ("TL072IDR", "TI TL072IDR SOIC-8"), ("TL074", "TL074 SOIC-14"), ("TL072", "TL072 SOIC-8"), ("24LC32", "Microchip 24LC32A SOIC-8"),
              ("FC-135", "Epson FC-135 32.768 kHz CL 12.5 pF"), ("RP2350B", "Spotpear RP2350B-MINI-A（無 PSRAM）"),
              ("USB-C", "SHOU HAN 立式 USB-C 16P"), ("EC11E", "Alps EC11E 帶按鍵編碼器（20 mm 軸）"),
              ("B50k dual", "Alps RK09L 雙聯 B50k"), ("B10k", "RV09 B10k 短柄"), ("TL1105", "E-Switch TL1105 面板按鍵"),
