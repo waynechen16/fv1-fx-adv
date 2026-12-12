@@ -10,7 +10,7 @@ and every through-hole part. DNP parts are left off the page. Checkboxes Sourced
 in on the page. "Total" = Unit price x Quantity is worked out on the page and the header bar adds up the price of one board.
 "Sourced website" is filled in on the page; its Save button (tools/ibom_user.js) downloads the page with the ticks, the prices
 and the websites written into it. Run it again whenever a board or the CPL changes."""
-import csv, html, os, pathlib, re, shutil, subprocess, sys, tempfile
+import csv, html, json, os, pathlib, re, shutil, subprocess, sys, tempfile
 import xml.etree.ElementTree as ET
 
 KICAD = pathlib.Path(__file__).resolve().parents[1]
@@ -59,6 +59,11 @@ def part(value, fp):
     if fp.startswith("PinSocket"): return "2.54 mm 排母"
     if fp.startswith("PinHeader"): return "2.54 mm 排針"
     return ""
+
+# Where a hand-bought part was sourced: board -> {ref: URL(s)}. Shown in the "Sourced website" column as the default;
+# a URL typed on the page (kept in the browser / the saved copy) takes its place for that ref.
+SOURCE = {"front": {},
+          "main": {"Y1": "https://item.taobao.com/item.htm?id=764924288563&skuId=6113942246153"}}  # 爱普生陶瓷（12.5PF）: Epson FC-135 12.5 pF 20 ppm
 
 # LCSC part numbers, shared with export_fab.py: (Value, Footprint) -> (LCSC, library type, MPN)
 with open(pathlib.Path(__file__).with_name("lcsc_map.csv"), newline="") as _f:
@@ -135,7 +140,9 @@ with tempfile.TemporaryDirectory() as d:
         (web / "userheader.html").write_text(
             f'<div id="erb-bar"><span>{html.escape(info)}</span><span id="erb-board-total"></span>'
             '<button id="erb-save">存檔</button><span id="erb-status"></span></div>\n'
-            '<script id="erb-edits" type="application/json">null</script>\n')
+            '<script id="erb-edits" type="application/json">null</script>\n'
+            '<script id="erb-defaults" type="application/json">'
+            + json.dumps({"website": SOURCE[board]}).replace("<", "\\u003c") + '</script>\n')
         raw = d / f"{name}.xml"
         subprocess.run([CLI, "sch", "export", "netlist", "--format", "kicadxml", "-o", str(raw), str(KICAD / f"{name}.kicad_sch")],
                        check=True, capture_output=True)

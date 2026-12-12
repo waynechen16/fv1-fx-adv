@@ -4408,7 +4408,12 @@ window.matchMedia("print").addListener(resizeAll);
     var e = document.getElementById(id);
     try { return e ? JSON.parse(e.textContent) : null; } catch (x) { return null; }
   }
-  function values(col) { try { return JSON.parse(rd(col.store) || "{}"); } catch (e) { return {}; } }
+  // what the generator wrote (SOURCE in gen_ibom.py), then what was typed on the page on top of it
+  function values(col) {
+    var d = (block("erb-defaults") || {})[col.key] || {}, t;
+    try { t = JSON.parse(rd(col.store) || "{}"); } catch (e) { t = {}; }
+    return Object.assign({}, d, t);
+  }
   function status(text, dirty) {
     var s = document.getElementById("erb-status");
     if (s) { s.textContent = text; s.className = dirty ? "erb-dirty" : ""; }
@@ -4590,6 +4595,7 @@ window.matchMedia("print").addListener(resizeAll);
 <body>
 <div id="erb-bar"><span>JLCPCB 報價（2026-12-06，5 片，未加入購物車）：零件 27 種 $10.12；PCBA 小計 $88.66（含零件、換線費 $41.85、開機費與鋼網）；PCB $7.70；合計 $96.36</span><span id="erb-board-total"></span><button id="erb-save">存檔</button><span id="erb-status"></span></div>
 <script id="erb-edits" type="application/json">null</script>
+<script id="erb-defaults" type="application/json">{"website": {"Y1": "https://item.taobao.com/item.htm?id=764924288563&skuId=6113942246153"}}</script>
 
 <div id="topmostdiv" class="topmostdiv">
   <div id="top">

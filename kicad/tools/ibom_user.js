@@ -21,7 +21,12 @@
     var e = document.getElementById(id);
     try { return e ? JSON.parse(e.textContent) : null; } catch (x) { return null; }
   }
-  function values(col) { try { return JSON.parse(rd(col.store) || "{}"); } catch (e) { return {}; } }
+  // what the generator wrote (SOURCE in gen_ibom.py), then what was typed on the page on top of it
+  function values(col) {
+    var d = (block("erb-defaults") || {})[col.key] || {}, t;
+    try { t = JSON.parse(rd(col.store) || "{}"); } catch (e) { t = {}; }
+    return Object.assign({}, d, t);
+  }
   function status(text, dirty) {
     var s = document.getElementById("erb-status");
     if (s) { s.textContent = text; s.className = dirty ? "erb-dirty" : ""; }
