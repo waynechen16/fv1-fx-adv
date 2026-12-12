@@ -24,7 +24,7 @@ FP = {
     "C0805": "Capacitor_SMD:C_0805_2012Metric",
     "C1206": "Capacitor_SMD:C_1206_3216Metric",
     "CP": "Capacitor_SMD:CP_Elec_5x5.4",
-    "SS14": "Diode_SMD:D_SMA",  # D1-D4 are now 1N5819WS: footprint -> D_SOD-323 at the next board change
+    "SS14": "Diode_SMD:D_SOD-323",  # D1-D4: 1N5819WS
     "SOT23": "Package_TO_SOT_SMD:SOT-23",
     "JACK": "Connector_Audio:Jack_3.5mm_QingPu_WQP-PJ398SM_Vertical_CircularHoles",
     "POT": "FV1_Adv:RV09_Single_Vertical_ShortTab",   # RV09 (RK09L outline, short tab pads)
