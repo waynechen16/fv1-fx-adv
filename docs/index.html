@@ -225,7 +225,7 @@ footer{border-top:1px solid var(--rule)}
     <div>
       <ul>
         <li><b>為什麼是 10HP</b>：比較過 8HP 與 10HP。8HP 必須把螢幕縮到 1.54–1.69″，插孔間距只剩 9.3 mm；10HP 保留 2.0″ 螢幕與全部 9 個插孔、4 個旋鈕。</li>
-        <li><b>上下各一排插孔</b>：最上排 IN L ‧ IN R ‧ OUT L ‧ OUT R，最下排 CV1 ‧ CV2 ‧ CV3 ‧ TRIG，兩排插孔平均分布，間距 12.5 mm（x = 6.6 / 19.1 / 31.6 / 44.1 mm）。8 個插孔螺帽把前板四角固定在面板上，主板再用 M3 支柱固定在前板後方。</li>
+        <li><b>上下各一排插孔</b>：最上排 IN L ‧ IN R ‧ OUT L ‧ OUT R，最下排 CV1 ‧ CV2 ‧ CV3 ‧ TRIG，兩排插孔平均分布，間距 12.5 mm（x = 6.6 / 19.1 / 31.6 / 44.1 mm）。8 個插孔螺帽把前板四角固定在面板上，主板用 2 根 M3 支柱固定在前板後方。</li>
         <li><b>2.0″ 螢幕直放</b>（旺泓 ST7789V2 模組 36.0 × 63.2 mm，見<a href="#display">顯示器</a>）：240 × 320 本來就是直式，只要改軟體旋轉方向。模組倒過來裝，排針在下緣短邊（第 1 腳在右），模組佔面板 x 0.25–36.25、y 24.7–87.9。VU 表改成直條，示波器／頻譜寬 240 px。</li>
         <li><b>POT1–3 一排在螢幕下方</b>：每顆旋鈕下方就是它的 CV 插孔（CV 與旋鈕被動相加後送進 FV‑1 POT0–2），一眼就知道哪個 CV 控制哪個參數。RV09 本體連支架約 12.1 mm 寬，三顆與插孔都用 12.5 mm 間距；POT1 本體不能超出板邊，所以旋鈕比下方 CV 插孔往右偏 1.7 mm（x = 8.3 / 20.8 / 33.3），三顆偏移相同。螢幕底部的三格參數順序與旋鈕相同。</li>
         <li><b>右欄 SELECT ‧ BANK ‧ DRY/WET ‧ PROG CV</b>（x = 42.6）：程式選擇與混合都在螢幕右側一欄。螢幕模組板背離前板只有 6.6 mm，EC11 本體高到約 7.8 mm，所以右欄從 x 41 右移到 42.6，編碼器本體離模組板邊 0.3 mm 以上。前板因此加寬到 48.6 mm（面板座標 x 1.75–50.35），編碼器固定腳焊盤離板邊 0.55 mm。</li>
@@ -311,9 +311,10 @@ footer{border-top:1px solid var(--rule)}
         <li><b>板子</b>：48.6 × 108 mm、雙層（比主板寬 1.6 mm，多在右側）。正面朝面板，KiCad 正視圖就是面板正視圖：PCB 座標 = 面板座標 −（1.75, 10.25）。</li>
         <li><b>面板零件（正面）</b>：上下兩排插孔、POT1–3（RV09）一排在 CV1–3 正上方、右欄 SELECT／BANK／DRY/WET／PROG CV、LED 與 USB‑C，都以軸心對準面板座標；顯示器排針 J11 在螢幕下緣、U7 與板間座下方（模組排針直接焊進 J11 的孔）。</li>
         <li><b>背面</b>：RP2350B‑MINI‑A 貼在顯示器正後方（上排插孔下面）；兩組板間母座 J14（2×8）、J15（2×7）橫放在模組下方，UART 座在右側，RESET 鍵在模組上方。0805／SOT‑23 由腳本就近自動擺放。</li>
-        <li><b>佈線</b>：Freerouting 2.6.0（12/11 換 2.0″ 模組後重佈），自動佈線後再加 GND 縫合過孔（<code>tools/stitch_gnd.py</code>，5 mm 間距，避開禁止過孔區）把正反兩面鋪銅連成一片；困在小塊正面鋪銅裡的 GND 焊盤（USB‑C B1 等）各補一個過孔接到背面，共 238 個過孔。FV_SDA 在 U7 腳 2 旁有兩小段被縮到 0.12 mm，已改成 0.15 mm 並往外移開。USB‑C 焊盤間距 0.5 mm，D+ 與 SHLD 出腳處有幾小段 0.15 mm，所以前板最小線寬設 0.15 mm（JLC 可做 0.1 mm）。電源 0.4 mm、訊號 0.2 mm，正反兩面 GND 鋪銅。</li>
+        <li><b>佈線</b>：Freerouting 2.6.0（12/13 改支柱位置後整片重佈），自動佈線後再加 GND 縫合過孔（<code>tools/stitch_gnd.py</code>，5 mm 間距，避開禁止過孔區）把正反兩面鋪銅連成一片；困在小塊正面鋪銅裡的 GND 焊盤（USB‑C B1 等）各補一個過孔接到背面，共 225 個過孔。USB‑C 焊盤間距 0.5 mm，D+ 與 SHLD 出腳處有幾小段 0.15 mm，所以前板最小線寬設 0.15 mm（JLC 可做 0.1 mm）。電源 0.4 mm、訊號 0.2 mm，正反兩面 GND 鋪銅。</li>
         <li><b>位號</b>在組裝層，見 <a href="FV1_Front_assembly.pdf">組裝圖 PDF</a>（第 1 頁正面、第 2 頁背面鏡像）。</li>
-        <li><b>M3 支柱孔 3 個</b>（PCB 座標）：(30, 60) 在螢幕後方、(3.75, 73.55) 在螢幕左下角、(43, 90) 在 TRIG 插孔上方。面板固定靠上下 8 個插孔螺帽，支柱只連接主板。</li>
+        <li><b>M3 支柱孔 2 個</b>（PCB 座標）：H1 (30, 25) 在 U7 與編碼器之間、H2 (43, 90) 在 TRIG 插孔上方（主板上在 TL072 旁）。面板固定靠上下 8 個插孔螺帽，支柱只連接主板。</li>
+        <li><b>M2 支柱孔 1 個</b>：H3 (31.5, 17.45)，顯示模組右上角孔，M2 × 6.6 mm 支柱（6 mm＋0.6 mm 墊片）。模組左上角孔正後方是 U7 且孔位超出板邊，放不了支柱，改墊 6.6 mm 尼龍墊柱或泡棉雙面膠。</li>
       </ul>
     </div>
     <div>
@@ -322,7 +323,7 @@ footer{border-top:1px solid var(--rule)}
         <tbody>
           <tr><td>未連線</td><td class="n">0</td><td>全部接通</td></tr>
           <tr><td>銅箔錯誤</td><td class="n">0</td><td>間距、線寬、板邊、孔距皆通過</td></tr>
-          <tr><td>courtyard 重疊</td><td class="n">7</td><td>插孔、RV09、編碼器、USB‑C、LED 與 J11 排針／支柱孔的封裝外框；用實際焊盤與 3D 本體核對過，沒有碰到</td></tr>
+          <tr><td>courtyard 重疊</td><td class="n">8</td><td>插孔、RV09、編碼器、USB‑C、LED 的封裝外框，以及 H1／H3 支柱孔與編碼器外框邊緣（實體間距約 1.6 mm）；用實際焊盤與 3D 本體核對過，沒有碰到</td></tr>
           <tr><td>絲印壓焊盤</td><td class="n">1</td><td>RV6 外框線經過 D9 焊盤，製作時會被防焊裁掉</td></tr>
           <tr><td>絲印貼板邊</td><td class="n">1</td><td>RP2350 模組封裝的第 1 腳圓點落在板外，製作時會被裁掉</td></tr>
           <tr><td>schematic parity</td><td class="n">0</td><td>PCB 與線路圖一致</td></tr>
@@ -345,7 +346,7 @@ footer{border-top:1px solid var(--rule)}
   <div class="two">
     <div>
       <ul>
-        <li><b>板子</b>：47 × 108 mm 外框（前板右側多 1.6 mm）與前板相同的 3 個 M3 支柱孔，疊在前板後方。</li>
+        <li><b>板子</b>：47 × 108 mm 外框（前板右側多 1.6 mm）與前板相同的 2 個 M3 支柱孔，疊在前板後方。</li>
         <li><b>板間排針（正面，朝前板）</b>：J16（2×8）、J17（2×7）用原廠排針，腳本自動找出讓同號腳對同號腳的旋轉角，並逐腳核對 30 支腳與前板母座一致。</li>
         <li><b>其他零件全在背面</b>：
           <ul>
@@ -354,7 +355,7 @@ footer{border-top:1px solid var(--rule)}
             <li>下方：Eurorack 2×5 電源座、D1–D4 蕭特基（1N5819WS，SOD‑323）、電解電容、L78M05（DPAK）。</li>
           </ul>
         </li>
-        <li><b>佈線</b>：Freerouting 一次全部接通，84 個過孔；WET_R 有一段被縮到 0.15 mm，已改回 0.2 mm 並重跑 DRC。主板新增的 1k 串聯電阻（S0–S2、T0、CLIP）與 FV‑1 輸入箝位 BAT54S 都在 FV‑1 旁。</li>
+        <li><b>佈線</b>：Freerouting 一次全部接通（12/13 改支柱位置後，INAMP_L 與 OUT_L 局部重佈），86 個過孔；WET_R 有一段被縮到 0.15 mm，已改回 0.2 mm 並重跑 DRC。主板新增的 1k 串聯電阻（S0–S2、T0、CLIP）與 FV‑1 輸入箝位 BAT54S 都在 FV‑1 旁。</li>
       </ul>
     </div>
     <div>
@@ -395,7 +396,7 @@ footer{border-top:1px solid var(--rule)}
     </div>
     <figure><img src="panel_pcb_top.png" alt="FV1_Panel PCB render, front side" style="width:100%;max-width:240px;border-radius:6px"><figcaption>面板 PCB 正面（KiCad 算圖把沉金畫成亮黃、黑防焊偏褐，實物是金色與黑色）。</figcaption></figure>
   </div>
-  <p>兩片板由 KiCad 匯出 3D（含零件、銅箔、防焊、絲印，DNP 不顯示），以面板左上角為共同原點，在 Blender 中依實際間距疊起來：面板 1.6 mm（面板 PCB 本身的 3D，防焊與沉金顏色在 Blender 裡調成實物的黑與金）；面板背面到前板正面 10 mm；前板 1.6 mm；板間 11 mm（母座 8.5＋排針塑膠 2.5），三根 M3 支柱。</p>
+  <p>兩片板由 KiCad 匯出 3D（含零件、銅箔、防焊、絲印，DNP 不顯示），以面板左上角為共同原點，在 Blender 中依實際間距疊起來：面板 1.6 mm（面板 PCB 本身的 3D，防焊與沉金顏色在 Blender 裡調成實物的黑與金）；面板背面到前板正面 10 mm；前板 1.6 mm；板間 11 mm（母座 8.5＋排針塑膠 2.5），兩根 M3 支柱，顯示模組右上角一根 M2 支柱。</p>
   <div class="two">
     <figure><img src="img/assembly_front.jpg" alt="Assembled FV-1 FX Adv, front three-quarter view" style="width:100%;max-width:460px;border-radius:6px"><figcaption>正面：10HP 面板、2.0″ 螢幕視窗、PJ398SM 插孔與螺帽、EC11 編碼器、RV09 滾花軸。</figcaption></figure>
     <figure><img src="img/assembly_rear.jpg" alt="Assembled FV-1 FX Adv, rear three-quarter view" style="width:100%;max-width:460px;border-radius:6px"><figcaption>背面：主板背面的 FV‑1、運放、微調與 10 pin 電源座。</figcaption></figure>
@@ -624,7 +625,7 @@ footer{border-top:1px solid var(--rule)}
     <p class="risk"><b>垂直 USB‑C 高度。</b>需要 11.5–12 mm 的立式母座，淘寶找加高款；決定後建封裝，核對面板齊平。</p>
   </div>
   <div>
-    <p class="risk"><b>顯示模組固定。</b>模組只靠 8 支排針撐住，玻璃頂在面板背面。焊模組端之前先把面板裝上定位；若覺得不夠牢，可在模組四角孔加 M2 × 6.6 mm 支柱或用泡棉雙面膠貼住面板背面。</p>
+    <p class="risk"><b>顯示模組固定。</b>模組下緣靠 8 支排針、右上角靠一根 M2 × 6.6 mm 支柱，玻璃頂在面板背面。左上角放不了支柱（正後方是 U7），墊 6.6 mm 尼龍墊柱或泡棉雙面膠。焊模組端之前先把面板裝上定位。</p>
     <p class="risk"><b>顯示模組實際尺寸。</b>版面已照旺泓 36.0 × 63.2 mm 圖面做，上下只留 0.2–0.3 mm、右邊 0.3 mm。拿到實物先量外形、排針位置、可視區位置，尤其可視區上緣（圖上沒標），再送面板打樣。另外 RV09 各家腳位略有差異，要對照所買型號的規格書。</p>
     <p class="risk"><b>L78M05 散熱。</b>(12 − 5) V × 約 110 mA ≈ 0.8 W，DPAK 需約 2 cm² 銅箔；另核對 TO‑252 封裝腳位對應。</p>
     <p class="risk"><b>POT 參考電壓。</b>POT_REF 由 +12V 分壓（≈7.0V），機箱 +12V 偏差 5% 時旋鈕滿行程點會略移；需要更準可改用 TL431 類基準。</p>

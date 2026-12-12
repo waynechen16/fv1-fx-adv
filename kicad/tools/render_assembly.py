@@ -27,7 +27,8 @@ PARTS = [("IN L", "jack", 6.6, 18.3), ("IN R", "jack", 19.1, 18.3), ("OUT L", "j
 HOLE = {"jack": 6.0, "enc": 7.0, "pot": 7.0, "btn": 5.0, "led": 3.2}
 WIN = (18.25, 59.1, 32.0, 42.0)          # display window centre x, y, w, h
 RAIL = [(7.5, 3.0), (43.06, 3.0), (7.5, 125.5), (43.06, 125.5)]
-STANDOFF = [(31.75, 70.25), (5.5, 83.8), (44.75, 100.25)]
+STANDOFF = [(31.75, 35.25), (44.75, 100.25)]   # board (30, 25) and (43, 90) + (1.75, 10.25)
+LCD_POST = (33.25, 27.7)                         # M2 post under the display module, board (31.5, 17.45)
 
 
 def P(x, y, z=0.0):
@@ -123,6 +124,7 @@ box(30.6, 40.8, 0.05, P(18.25, 59.1, 0.2), "lcd_aa", glass_m)
 # ---------------------------------------------------------------- M3 standoffs between the boards
 for x, y in STANDOFF:
     cyl(2.75, 11.0, P(x, y, MAIN_Z + 5.5), 6, "standoff", brass)
+cyl(1.75, 6.6, P(LCD_POST[0], LCD_POST[1], FRONT_Z + 3.3), 16, "lcd_post", brass)   # front board F -> module PCB
 
 # ---------------------------------------------------------------- lights, world, render
 w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True

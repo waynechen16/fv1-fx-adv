@@ -143,7 +143,7 @@ for mref, fref in (("J16", "J14"), ("J17", "J15")):
     print("%s pin-for-pin on front %s (%d pins)" % (mref, fref, len(fpads)))
 
 # ---------------------------------------------------------------- major parts (B side, rear)
-HOLES = [(30.0, 60.0), (3.75, 73.55), (43.0, 90.0)]   # same as FV1_Front
+HOLES = [(30.0, 25.0), (43.0, 90.0)]   # top: between U7 and SW1 (front) / RV1 and RV2 (main); bottom: next to U6 -- same as FV1_Front
 MAJOR = [  # ref, x, y, rotation  (footprint origin, PCB coords)
     ("U3", 14.0, 33.0, 0),     # FV-1 SOIC-28W, above the B2B headers
     ("U2", 6.0, 17.0, 0),      # AP2112K-3.3 -> +3.3VA, next to the FV-1

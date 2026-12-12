@@ -168,7 +168,7 @@ j15 = place_crt("J15", 90, "B", left=0.8, top=crt(j14)[3] + 0.3)
 j12 = place_crt("J12", 0, "B", left=crt(j14)[2] + 1.0, top=uy1 + 0.6)
 
 # mounting holes (M3, NPTH): front<->main standoffs
-HOLES = [(30.0, 60.0), (3.75, 73.55), (43.0, 90.0)]
+HOLES = [(30.0, 25.0), (43.0, 90.0)]   # top: between U7 and SW1 (front) / RV1 and RV2 (main); bottom: next to U6
 for i, (hx, hy) in enumerate(HOLES):
     h = pcbnew.FootprintLoad(os.path.join(FPD, "MountingHole.pretty"), "MountingHole_3.2mm_M3")
     h.SetFPID(pcbnew.LIB_ID("MountingHole", "MountingHole_3.2mm_M3"))
@@ -180,6 +180,12 @@ for i, (hx, hy) in enumerate(HOLES):
     board.Add(h)
     h.SetPosition(V(hx, hy))
     FP[h.GetReference()] = h
+# M2 standoff for the 2.0in module's top-right hole (top-left sits over U7 and past the board edge: spacer pad there)
+h = pcbnew.FootprintLoad(os.path.join(FPD, "MountingHole.pretty"), "MountingHole_2.2mm_M2")
+h.SetFPID(pcbnew.LIB_ID("MountingHole", "MountingHole_2.2mm_M2"))
+h.SetReference("H3"); h.SetValue("M2 standoff (LCD)")
+h.SetBoardOnly(True); h.SetExcludedFromBOM(True); h.SetExcludedFromPosFiles(True)
+board.Add(h); h.SetPosition(V(31.5, 17.45)); FP["H3"] = h
 
 # ---------------------------------------------------------------- auto-place rear SMD
 RES, EM = 0.2, 0.5
