@@ -26,7 +26,7 @@ PARTS = [("IN L", "jack", 6.6, 18.3), ("IN R", "jack", 19.1, 18.3), ("OUT L", "j
          ("CV1", "jack", 6.6, 111.75), ("CV2", "jack", 19.1, 111.75), ("CV3", "jack", 31.6, 111.75), ("TRIG", "jack", 44.1, 111.75)]
 HOLE = {"jack": 6.0, "enc": 7.0, "pot": 7.0, "btn": 5.0, "led": 3.2}
 WIN = (18.25, 59.1, 32.0, 42.0)               # display window: centre x, y, w, h
-USB = (9.4, 3.8)                             # USB-C slot (obround)
+USB = (9.8, 4.2)                             # USB-C slot (obround); shell 8.94 x 3.16 + 0.4 mm play for board-to-panel tolerance
 RAIL = [(7.5, 3.0), (43.06, 3.0), (7.5, 125.5), (43.06, 125.5)]   # M3 rail slots
 SLOT = (5.0, 3.2)                            # rail slot length x width
 

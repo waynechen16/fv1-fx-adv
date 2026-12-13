@@ -3,7 +3,7 @@ C35,123.150mm,-145.350mm,Bottom,0
 C36,108.392mm,-149.085mm,Bottom,0
 C37,113.825mm,-149.085mm,Bottom,0
 C38,133.392mm,-149.085mm,Bottom,0
-C39,140.962mm,-115.401mm,Bottom,0
+C39,141.719mm,-115.957mm,Bottom,90
 C40,135.550mm,-80.250mm,Bottom,90
 C41,143.350mm,-77.450mm,Bottom,0
 C42,143.350mm,-68.550mm,Bottom,0
@@ -12,7 +12,6 @@ C44,121.327mm,-112.370mm,Bottom,0
 C45,117.953mm,-112.437mm,Bottom,90
 C46,121.153mm,-114.837mm,Bottom,0
 C47,127.155mm,-56.890mm,Bottom,90
-C48,136.950mm,-122.550mm,Bottom,90
 C49,129.521mm,-99.835mm,Bottom,0
 C50,133.950mm,-102.769mm,Bottom,0
 C51,141.331mm,-97.650mm,Bottom,0
@@ -22,11 +21,11 @@ C54,142.350mm,-60.170mm,Bottom,0
 C55,146.613mm,-58.301mm,Bottom,90
 C101,122.850mm,-128.450mm,Bottom,0
 C102,123.650mm,-122.850mm,Bottom,0
-C103,141.750mm,-125.350mm,Bottom,90
+C103,144.550mm,-121.750mm,Bottom,0
 D5,108.612mm,-145.885mm,Bottom,0
 D6,113.512mm,-145.885mm,Bottom,0
 D7,133.613mm,-145.885mm,Bottom,0
-D8,144.962mm,-116.070mm,Bottom,90
+D8,138.050mm,-116.757mm,Bottom,0
 D11,132.350mm,-106.037mm,Bottom,90
 D12,142.462mm,-100.850mm,Bottom,0
 D13,134.912mm,-57.770mm,Bottom,0
@@ -42,8 +41,8 @@ R29,117.450mm,-138.150mm,Bottom,0
 R30,117.350mm,-153.620mm,Bottom,0
 R31,131.550mm,-138.150mm,Bottom,0
 R32,129.850mm,-153.620mm,Bottom,0
-R33,140.850mm,-118.070mm,Bottom,0
-R34,144.646mm,-112.601mm,Bottom,0
+R33,138.050mm,-120.870mm,Bottom,90
+R34,134.785mm,-117.074mm,Bottom,90
 R35,142.350mm,-153.620mm,Bottom,0
 R36,141.927mm,-151.045mm,Bottom,0
 R37,146.200mm,-147.220mm,Bottom,0
@@ -58,11 +57,10 @@ R45,115.230mm,-128.450mm,Bottom,0
 R46,105.360mm,-133.387mm,Bottom,0
 R47,107.610mm,-130.850mm,Bottom,0
 R48,125.288mm,-53.207mm,Bottom,0
-R49,135.800mm,-126.485mm,Bottom,90
-R50,134.900mm,-129.815mm,Bottom,0
-R51,136.950mm,-119.350mm,Bottom,0
-R52,134.550mm,-122.550mm,Bottom,90
-R53,132.150mm,-121.638mm,Bottom,90
+R49,135.450mm,-120.785mm,Bottom,90
+R50,144.450mm,-119.115mm,Bottom,0
+R52,134.950mm,-126.950mm,Bottom,90
+R53,132.550mm,-126.037mm,Bottom,90
 R54,129.246mm,-97.235mm,Bottom,0
 R55,135.550mm,-106.950mm,Bottom,90
 R56,130.033mm,-102.635mm,Bottom,0
@@ -81,4 +79,4 @@ R109,104.200mm,-78.600mm,Top,0
 R110,104.200mm,-75.100mm,Top,0
 SW3,122.455mm,-59.290mm,Bottom,90
 U7,113.845mm,-88.900mm,Bottom,0
-U8,144.950mm,-120.150mm,Bottom,0
+U8,141.750mm,-125.350mm,Bottom,0

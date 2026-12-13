@@ -311,7 +311,7 @@ footer{border-top:1px solid var(--rule)}
         <li><b>板子</b>：50.2 × 108 mm、雙層（PCB x −1.6 到 48.6；左右各比主板多出 1.6 mm，左邊多出來是為了讓顯示模組左上角的 M2 支柱整個落在板上）。正面朝面板，KiCad 正視圖就是面板正視圖：PCB 座標 = 面板座標 −（1.75, 10.25）。</li>
         <li><b>面板零件（正面）</b>：上下兩排插孔、POT1–3（RV09）一排在 CV1–3 正上方、右欄 SELECT／BANK／DRY/WET／PROG CV、LED 與 USB‑C，都以軸心對準面板座標；顯示器排針 J11 在螢幕下緣（模組排針直接焊進 J11 的孔）。</li>
         <li><b>背面</b>：兩組板間母座<b>一上一下</b>：J14（類比 2×8）橫放在最上方，上排插孔腳下面、顯示模組兩根上緣支柱之間；J15（數位電源 2×7）橫放在顯示模組下緣、J11 排針正上方（y 70.6）。母座的腳會穿到正面，所以兩組座都放在顯示模組底下（模組離前板 6.6 mm），不能放在電位器或插孔本體底下；POT1–3 與下排插孔佔滿了更下面的空間。兩片板靠這兩組座在上下兩端互相固定，板間不用銅柱。RP2350B‑MINI‑A 在 J14 下方、顯示器正後方；UART 座在模組下方。0805／SOT‑23 由腳本就近自動擺放。SPI 串阻 R109／R110（33Ω）放在<b>正面</b>、U7 GP22／GP23 的正對面（離腳 1.6 mm）：背面模組左緣已經沒有空位；它們在顯示模組下方，要在裝顯示模組之前手焊。</li>
-        <li><b>佈線</b>：Freerouting 2.6.0（12/13 板間座改成一上一下後整片重佈；同日 SI/PI review 後加 SPI 串阻再整片重佈，USB‑C 一帶局部重佈），自動佈線後再加 GND 縫合過孔（<code>tools/stitch_gnd.py</code>，5 mm 間距，避開禁止過孔區）把正反兩面鋪銅連成一片；困在小塊正面鋪銅裡的 GND 焊盤（USB‑C A12／B1）用一個固定位置的過孔 (45.65, 73.87) 接到背面，共 180 個過孔。USB‑C 焊盤間距 0.5 mm，D+ 與 SHLD 出腳處有幾小段 0.15 mm，所以前板最小線寬設 0.15 mm（JLC 可做 0.1 mm）。電源 0.4 mm、訊號 0.2 mm，正反兩面 GND 鋪銅。</li>
+        <li><b>佈線</b>：Freerouting 2.6.0（12/13 板間座改成一上一下後整片重佈；同日 SI/PI review 後加 SPI 串阻、再改 13.1H USB‑C 後整片重佈），自動佈線後再加 GND 縫合過孔（<code>tools/stitch_gnd.py</code>，5 mm 間距，避開禁止過孔區）把正反兩面鋪銅連成一片，困在小塊鋪銅裡的 GND 焊盤由 <code>stitch_islands.py</code> 補過孔，共 185 個過孔。USB‑C 改 1.0 mm 腳距後不再有 0.15 mm 頸縮，全部線寬 ≥ 0.2 mm（規則仍允許 0.15）。電源 0.4 mm、訊號 0.2 mm，正反兩面 GND 鋪銅。</li>
         <li><b>位號</b>在組裝層，見 <a href="FV1_Front_assembly.pdf">組裝圖 PDF</a>（第 1 頁正面、第 2 頁背面鏡像）。</li>
         <li><b>支柱孔</b>：只有顯示模組上緣（排針焊接端的對邊）兩個 M2 孔，H1 (1.5, 17.45)、H2 (31.5, 17.45)，M2 × 6.6 mm 支柱，螺絲頭在背面，周圍 2.2 mm 不走線。前板與主板之間沒有支柱。面板固定靠上下 8 個插孔螺帽。</li>
       </ul>
@@ -322,7 +322,7 @@ footer{border-top:1px solid var(--rule)}
         <tbody>
           <tr><td>未連線</td><td class="n">0</td><td>全部接通</td></tr>
           <tr><td>銅箔錯誤</td><td class="n">0</td><td>間距、線寬、板邊、孔距皆通過</td></tr>
-          <tr><td>courtyard 重疊</td><td class="n">7</td><td>SW1 編碼器與 H2 支柱孔、J4、J5、SW2 的外框邊緣，RV3／J9、J9／J13、D9／RV6 的封裝外框；用實際焊盤與 3D 本體核對過，沒有碰到</td></tr>
+          <tr><td>courtyard 重疊</td><td class="n">6</td><td>SW1 編碼器與 H2 支柱孔、J4、J5、SW2 的外框邊緣，RV3／J9、D9／RV6 的封裝外框（新 USB‑C 已不再碰 J9）；用實際焊盤與 3D 本體核對過，沒有碰到</td></tr>
           <tr><td>絲印壓焊盤</td><td class="n">1</td><td>RV6 外框線經過 D9 焊盤，製作時會被防焊裁掉</td></tr>
                     <tr><td>schematic parity</td><td class="n">0</td><td>PCB 與線路圖一致</td></tr>
         </tbody>
@@ -416,7 +416,7 @@ footer{border-top:1px solid var(--rule)}
       <tr><td>POT 線與 SPI 並排</td><td>FV_POT1／2 與 LCD_SCK／DC 並排數十 mm</td><td>源阻抗 50k 並 10 nF 對地，估計耦合 &lt; 1 mV，遠小於 FV‑1 POT 的 1 LSB（約 6 mV），不處理</td></tr>
       <tr><td>I²C（約 250 kHz）</td><td>SDA 在 LCD_CS 另一層下方重疊約 13 mm</td><td>耦合約數十 mV；韌體在 FV‑1 讀程式的約 20 ms 內不更新 LCD</td></tr>
       <tr><td>板間接地</td><td>J15 只有 2 支 GND（pin 2、4），前板數位回流部分走 J14 的類比 GND</td><td>+5V 緊貼 GND，高頻回流走 J15；地電位差估計約 1 mV。下一版可把 pin 14（EEP_A0）改 GND</td></tr>
-      <tr><td>USB 全速</td><td>D+／D− 約 70 mm，差 6 mm；USBLC6 離座 6 mm</td><td>12 Mbps 容忍度高，不處理</td></tr>
+      <tr><td>USB 全速</td><td>D+ 約 79 mm、D− 約 49 mm（13.1H 改版重佈後），差約 0.2 ns；USBLC6 在母座正下方背面</td><td>12 Mbps 容忍度高，不處理</td></tr>
       <tr><td>電源</td><td>電源線 ≥ 0.4 mm（3.3VA 最窄 0.3 mm），電流 &lt; 200 mA；運放、LDO、7805、LCD 去耦都在 2–4 mm 內</td><td>不處理</td></tr>
     </tbody>
   </table></div>
@@ -432,7 +432,7 @@ footer{border-top:1px solid var(--rule)}
       <ul>
         <li><b>互動式 BOM</b>：<a href="bom/FV1_Front_ibom.html" target="_blank">前板 iBOM</a>（50 種、102 顆）、<a href="bom/FV1_Main_ibom.html" target="_blank">主板 iBOM</a>（33 種、78 顆）。點清單會在板圖上標出位置；不焊零件不列。</li>
         <li><b>欄位</b>：Value、Footprint、Part、Fit、JLCPCB Quote、Unit price、Total、Sourced website、Note，勾選框 Sourced／Placed，與 Buchla 258 的 iBOM 相同。</li>
-        <li><b>Fit</b>：背面 SMD 標 JLCPCB（前板 78、主板 72 顆）；FV‑1（U3，LCSC 無貨）、RP2350 模組（U7）、前板正面的 USB‑C（J13）與 SPI 串阻（R109／R110）與所有插件零件標 hand。</li>
+        <li><b>Fit</b>：背面 SMD 標 JLCPCB（前板 76、主板 72 顆；R51／C48 改不焊）；FV‑1（U3，LCSC 無貨）、RP2350 模組（U7）、前板正面的 USB‑C（J13）與 SPI 串阻（R109／R110）與所有插件零件標 hand。</li>
         <li><b>LCSC 料號</b>：除 FV‑1（U3）與 RP2350 模組（U7）外都已填上，寫在 BOM 的 LCSC Part # 欄與 iBOM 的 Part 欄；以 JLCPCB 基礎庫／優先庫為先（貼片不另收換線費），對照表在 <code>kicad/tools/lcsc_map.csv</code>。擴展庫的有 USB‑C、TL074CDR、TL072IDR（皆 TI）、L78M05、ADP150、1N5819WS、BAT54SLT1G、USBLC6、電解電容、1n／220p C0G、RESET 按鍵（LCSC 庫存很少）。</li>
         <li><b>JLCPCB 報價</b>（2026‑12‑06，各 5 片，標準 PCBA、背面貼片、JLCPCB 加工藝邊；只取得報價，未加入購物車。12/11 前板加寬 1.6 mm、J11 改排針，金額可能小幅變動，下單前重新報價）：
           <div class="scroll"><table>
@@ -595,32 +595,27 @@ footer{border-top:1px solid var(--rule)}
 <section class="band" id="usb">
 <div class="wrap two">
   <div>
-    <h2>面板 USB‑C：插頭必須能完全插入，接收座端面要幾乎齊平面板</h2>
+    <h2>面板 USB‑C：13.1 mm 立式母座凸出面板，插頭一定插得到底</h2>
     <ul>
-      <li><b>機構</b>：面板與 PCB 平行，所以要用「垂直（vertical）」USB‑C 母座；採用 SHOU HAN TYPE‑C 16PLT‑H10.0（LCSC C3151749），封裝 <code>FV1_Adv:USB_C_Receptacle_SHOUHAN_TYPE-C-16PLT-H10.0_Vertical</code> 依原廠建議佈局自建：16 個 0.30 × 0.87 焊盤、4 個外殼腳槽孔（0.85 × 0.60）、2 個定位孔。之前用的 XKB U262 封裝其實是臥式，已更換。開孔約 9.4 × 3.8 mm 圓角。</li>
+      <li><b>機構</b>：面板與 PCB 平行，所以用「垂直（vertical）」USB‑C 母座。12/13 起改用淘寶華源芯「TYPE‑C 16P 立式（選 <b>立式贴片 13.1H</b>）」（item 944452747359，約 ¥1，LCSC 無同款，手焊）。封裝 <code>FV1_Adv:USB_C_Receptacle_16P_SMD_H13.1_Vertical</code> 依賣家「贴片‑尺寸图」建議佈局自建（<code>tools/gen_fp_usbc_vertical.py</code>）：
+        <ul>
+          <li>16 個 0.60 × 1.59 焊盤，兩排各 8 個、1.0 mm 間距（舊款 SHOU HAN 是 0.5 mm）。</li>
+          <li>4 個外殼腳鍍銅槽孔 1.10 × 0.50（腳 0.9 × 0.3，跨距 8.45 × 2.86），2 個 Φ0.8 定位孔（柱 Φ0.7，對角 10.82）。</li>
+          <li>定位孔和外殼腳槽孔只隔 0.235 mm 板材，賣家圖本來就這麼近；<code>FV1_Front.kicad_dru</code> 只對 J13 放寬孔距規則。</li>
+          <li>外殼腳在圖上壓在 A1/A12/B1/B12 焊盤上，外殼等於 GND：SH 直接接地，原本的 1M ∥ 4.7n（R51、C48）改不焊，保留編號。</li>
+        </ul>
+      </li>
       <li><b>高度怎麼算</b>：
         <ul>
-          <li>前板到面板背約 10 mm，加上面板厚 2 mm。</li>
-          <li>母座端面要離 PCB 約 <b>11.5–12 mm</b> 才能接近齊平。</li>
-          <li>插頭嚙合約 6.6 mm；端面若內縮 2 mm，插頭外殼會頂到面板，插不到底。</li>
+          <li>前板正面到面板背 10 mm，面板 1.6 mm，面板正面離前板 11.6 mm。</li>
+          <li>13.1H 母座端面<b>凸出面板約 1.5 mm</b>，插頭外殼碰不到面板，一定插得到底；舊的 10 mm 款會內縮 1.6 mm。</li>
+          <li>同款還有 12.4H（凸 0.8 mm）、13.7H（凸 2.1 mm）可替換，封裝相同。</li>
         </ul>
       </li>
-      <li><b>現成料號（立貼 16P，LCSC／JLC 可 SMT）</b>：
-        <ul>
-          <li>SHOU HAN TYPE‑C 16PLT‑H10.0（C3151749，10 mm）：最接近需求，差約 2 mm。</li>
-          <li>H6.5（C3151748）、16P LTH6.8（C5187468）、HCTL HC014‑1A1H1A103‑0HR（C2894908）：都太矮。</li>
-        </ul>
-      </li>
-      <li><b>淘寶搜尋</b>：
-        <ul>
-          <li>關鍵字：「Type‑C 母座 立式 16P 加高」「Type‑C 立貼 H12」「Type‑C 立插 DIP 加高」。</li>
-          <li>挑高度 11.5–12 mm、外殼有插件固定腳的款式，比純 SMD 耐插拔。</li>
-          <li>一次買兩三種高度，打樣時實際比對。</li>
-          <li>找不到就用 H10.0，再墊一片 2 mm 的 FR4 小轉接板。</li>
-        </ul>
-      </li>
+      <li><b>面板開孔</b>：外殼外徑 8.94 × 3.16，開孔由 9.4 × 3.8 放大到 <b>9.8 × 4.2 mm</b>，每邊約 0.4–0.5 mm，吃掉前板對面板的組裝誤差；母座凸出後，開孔也幫忙擋住側向力。</li>
+      <li><b>焊接</b>：先在正面焊 16 個訊號腳（1.0 mm 間距，烙鐵即可），再從背面焊 4 支外殼腳；USBLC6（U8）就在母座正下方的背面。</li>
       <li><b>電源</b>：VBUS 只經 D4 進 5V，機箱 5V 也經 D3，VBUS 偵測用 4.7k／6.8k 分壓（約 2.96 V；下拉 ≤ 8.2k 以避開 RP2350‑E9，也壓住蕭特基漏電造成的誤判），兩邊互不倒灌；只插 USB 時數位部分與 FV‑1 會動（±12V 類比級不動），可在桌上整理程式庫。</li>
-      <li><b>CC1/CC2</b> 各 5.1k 下拉宣告為裝置；D+/D− 經 USBLC6‑2SC6 ESD 保護接到模組 PAD1/PAD2（27Ω 已在模組上）。模組自己的 USB‑C 與面板並聯，機箱通電時不要插它。外殼經 1M ∥ 4.7nF 接地。</li>
+      <li><b>CC1/CC2</b> 各 5.1k 下拉宣告為裝置；D+/D− 經 USBLC6‑2SC6 ESD 保護接到模組 PAD1/PAD2（27Ω 已在模組上）。模組自己的 USB‑C 與面板並聯，機箱通電時不要插它。外殼直接接地（此款母座外殼腳與 GND 接點相連）。</li>
     </ul>
   </div>
   <div>
@@ -640,7 +635,7 @@ footer{border-top:1px solid var(--rule)}
     <h2>上 PCB 前要先確認的七件事</h2>
     <p class="risk"><b>FV‑1 的 I²C 時序。</b>已知約 250 kHz、不可 clock stretching（見 I²C 時序一節）。剩下要驗證的是 RP2350 PIO target 實作；失敗就焊上 24LC32A 走備案 B，PCB 不用改。</p>
     <p class="risk"><b>CLIP 腳極性。</b>datasheet 未說明是拉高或拉低；本設計接 100k 上拉再進 RP2350，由韌體判讀並驅動 LED，任一極性都可用。</p>
-    <p class="risk"><b>垂直 USB‑C 高度。</b>需要 11.5–12 mm 的立式母座，淘寶找加高款；決定後建封裝，核對面板齊平。</p>
+    <p class="risk"><b>垂直 USB‑C 封裝。</b>已改 13.1H 立式貼片款，但封裝尺寸是從賣家截圖讀的：打樣前先買幾顆，用卡尺核對腳距 1.0、排距、外殼腳與定位柱位置。</p>
   </div>
   <div>
     <p class="risk"><b>顯示模組固定。</b>模組下緣靠 8 支排針、上緣兩角各一根 M2 × 6.6 mm 支柱（6 mm＋0.6 mm 墊片），玻璃頂在面板背面。焊模組端之前先把面板裝上定位。</p>
@@ -670,7 +665,7 @@ const parts=[
  {n:'BANK',t:'btn',x:42.6,y:46.4,hole:'Ø5'},
  {n:'DRY/WET',t:'pot',x:42.6,y:57.2,hole:'Ø7'},
  {n:'PROG CV',t:'jack',x:42.6,y:76.2,hole:'Ø6'},
- {n:'USB‑C',t:'usb',x:43.5,y:85.6,hole:'9.4×3.8'},
+ {n:'USB‑C',t:'usb',x:43.5,y:85.6,hole:'9.8×4.2'},
  {n:'CLIP',t:'led',x:41.5,y:91.2,hole:'Ø3.2',c:'#ff3b2f'},
  {n:'TRIG LED',t:'led',x:47.0,y:91.2,hole:'Ø3.2',c:'#3cc47c'},
  {n:'POT1',t:'pot',x:8.3,y:93.7,hole:'Ø7'},
@@ -703,7 +698,7 @@ function part(p){
   s+=lbl(p.x,p.y-5.1,p.n,io?{f:'var(--red)'}:{});}
  else if(p.t==='led'){s+=`<circle cx="${p.x}" cy="${p.y}" r="1.6" fill="${p.c}" stroke="#222" stroke-width=".2"/>`+lbl(p.x,p.y+3.9,p.n.replace(' LED',''),{s:1.7});}
  else if(p.t==='btn'){s+=`<circle cx="${p.x}" cy="${p.y}" r="3" fill="#2a2d31" stroke="#111" stroke-width=".3"/>`+lbl(p.x,p.y-5.1,p.n);}
- else if(p.t==='usb'){s+=`<rect x="${p.x-4.7}" y="${p.y-1.9}" width="9.4" height="3.8" rx="1.9" fill="#0f1113"/><rect x="${p.x-3.2}" y="${p.y-.5}" width="6.4" height="1" rx=".5" fill="#6b7178"/>`+lbl(p.x,p.y-2.6,'USB',{s:1.8});}
+ else if(p.t==='usb'){s+=`<rect x="${p.x-4.9}" y="${p.y-2.1}" width="9.8" height="4.2" rx="2.1" fill="#0f1113"/><rect x="${p.x-3.2}" y="${p.y-.5}" width="6.4" height="1" rx=".5" fill="#6b7178"/>`+lbl(p.x,p.y-2.6,'USB',{s:1.8});}
  return s;
 }
 function draw(){

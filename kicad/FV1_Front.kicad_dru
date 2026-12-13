@@ -1,0 +1,6 @@
+(version 1)
+(rule "J13 leg slot to peg hole"
+  (condition "A.Parent == 'J13' && B.Parent == 'J13'")
+  (constraint hole_clearance (min 0.12mm))
+  (constraint hole_to_hole (min 0.2mm))
+  (constraint bridged_mask))

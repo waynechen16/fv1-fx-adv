@@ -113,7 +113,7 @@ for n, t, x, y in PARTS:
 
 # ---------------------------------------------------------------- panel parts
 # all come from the board GLB: kicad/3d/PJ398SM_WQP518MA.step, Alpha_RV09AF-40-20K-B10K.step,
-# EC11-THT-20K-thread-black.step and USB_C_SHOUHAN_TYPE-C-16PLT-H10.0.step (drawn by tools/gen_usbc_step.py)
+# EC11-THT-20K-thread-black.step and USB_C_16P_SMD_H13.1.step (drawn by tools/gen_usbc_step.py)
 
 # ---------------------------------------------------------------- 2.0" display: the module is J11's STEP in the board GLB
 # (kicad/3d/LCD_2.0in_ST7789_36x63.2.step); only a lit active area is added on its glass

@@ -11,7 +11,16 @@ PWR = {"front": ("+12V", "+5V", "VBUS", "+3V3", "+3.3VA", "GND", "/CONTROLS/POT_
 ns['netclass_patterns'] = [{"netclass": "Power", "pattern": n} for n in PWR]
 rules = p.setdefault('board', {}).setdefault('design_settings', {}).setdefault('rules', {})
 rules['min_resolved_spokes'] = 1
-# front: Freerouting necks USB_DP / USB_SHLD down to 0.15 mm between the 0.5 mm-pitch USB-C pads (fab min 0.1)
+# front: 0.15 mm necks allowed (fab min 0.1)
 rules['min_track_width'] = 0.15 if kind == 'front' else 0.2
 json.dump(p, open(f, 'w'), indent=2)
+if kind == 'front':
+    # J13 (13.1H USB-C): the peg holes sit 1.18 mm beyond the shell-leg slots, as in the seller's layout
+    open(f.replace('.kicad_pro', '.kicad_dru'), 'w').write("""(version 1)
+(rule "J13 leg slot to peg hole"
+  (condition "A.Parent == 'J13' && B.Parent == 'J13'")
+  (constraint hole_clearance (min 0.12mm))
+  (constraint hole_to_hole (min 0.2mm))
+  (constraint bridged_mask))
+""")
 print("rules written to", f)
