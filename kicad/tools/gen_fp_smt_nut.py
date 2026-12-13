@@ -3,7 +3,7 @@
 (Taobao 655855111684, spec "M3X￠5.5X11+￠4X1.5"). Front <-> main standoff: soldered on the front board rear,
 an M3 screw from the main board rear goes into it.
 
-The boss sits in a plated D4.2 hole (it is 1.5 long, the board 1.6, so it stays flush with the other face);
+The boss sits in a plated D4.1 hole (seller table: B + 0.1) (it is 1.5 long, the board 1.6, so it stays flush with the other face);
 the body is soldered to the D6.2 annular pad by filling the plated hole from the other face. Pad = GND.
 Origin = nut axis. Drawn for the F side; the generator flips it to the rear.
 Run:  python3 gen_fp_smt_nut.py
@@ -16,7 +16,7 @@ NAME = "SMT_Nut_M3_D5.5_L11_Boss4.0"
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "FV1_Adv.pretty", NAME + ".kicad_mod")
 STEP = pathlib.Path(HERE).parent / "3d" / "SMT_Nut_M3_D5.5_L11.step"
-D_BODY, L_BODY, D_BOSS, L_BOSS, DRILL, PAD = 5.5, 11.0, 4.0, 1.5, 4.2, 6.2
+D_BODY, L_BODY, D_BOSS, L_BOSS, DRILL, PAD = 5.5, 11.0, 4.0, 1.5, 4.1, 6.2   # hole = B + 0.1 (seller table)
 _n = 0
 
 
@@ -37,7 +37,7 @@ def prop(kind, val, y, layer, hide=False):
 
 
 doc = ['(footprint "%s"' % NAME, '\t(version 20241229)', '\t(generator "fv1adv")', '\t(layer "F.Cu")',
-       '\t(descr "SMT solder nut M3, D5.5 x 11, boss D4 x 1.5 in a plated D4.2 hole (Taobao 655855111684)")',
+       '\t(descr "SMT solder nut M3, D5.5 x 11, boss D4 x 1.5 in a plated D4.1 hole (Taobao 655855111684)")',
        '\t(tags "standoff nut M3 SMT")',
        prop("Reference", "REF**", -4.2, "F.SilkS"), prop("Value", NAME, 4.2, "F.Fab"),
        prop("Footprint", "", 0, "F.Fab", True), prop("Datasheet", "", 0, "F.Fab", True), prop("Description", "", 0, "F.Fab", True),

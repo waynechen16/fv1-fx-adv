@@ -220,7 +220,7 @@ for i, (hx, hy) in enumerate(LCDH):
         o.Append(MM(OX + hx + R * math.cos(a)), MM(OY + hy + R * math.sin(a)))
     board.Add(z)
 
-# front<->main standoffs: SMT M3 nuts (D5.5 x 11, boss D4 in a plated D4.2 hole) on the rear, either side of the main
+# front<->main standoffs: SMT M3 nuts (D5.5 x 11, boss D4 in a plated D4.1 hole) on the rear, either side of the main
 # board's J1; the holes sit between the jack pins (>= 4.4 mm from them). Same coordinates as HOLES in gen_pcb_main.py.
 NUTS = [(9.6, 104.3), (37.2, 104.3)]
 gnd = board.FindNet("GND")
