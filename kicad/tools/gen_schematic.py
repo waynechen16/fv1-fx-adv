@@ -168,7 +168,7 @@ P("D", "Diode:SS14", "1N5819WS", FP["SS14"], {"1": "+5V", "2": "VBUS"})
 C("+5V", "GND", "10u", "C0805")
 FLAG("+5V")
 group("+3.3VA = FV-1 only (quiet LDO). Digital +3V3 comes from the RP2350B-MINI-A on-module LDO (mcu sheet)")
-P("U", "Regulator_Linear:AP2112K-3.3", "ADP150AUJZ-3.3 (FV-1)",  # AP2112K pinout "Package_TO_SOT_SMD:SOT-23-5",
+P("U", "Regulator_Linear:AP2112K-3.3", "ADP150AUJZ-3.3 (FV-1)", "Package_TO_SOT_SMD:SOT-23-5",  # AP2112K pinout
   {"1": "+5V", "2": "GND", "3": "+5V", "4": None, "5": "+3.3VA"})
 C("+5V", "GND", "1u")
 C("+3.3VA", "GND", "10u", "C0805")
@@ -327,7 +327,7 @@ note("BOOTSEL: on-module button or firmware reset_usb_boot(). Footprint: FV1_Adv
 gpio = {0: "UART_TX", 1: "UART_RX", 2: "FV_SDA", 3: "FV_SCL",
         6: "FV_S0", 7: "FV_S1", 8: "FV_S2", 9: "FV_T0", 10: "ENC_A", 11: "ENC_B", 12: "ENC_SW",
         13: "BTN_BANK", 14: "TRIG_N", 15: "FV_CLIP", 16: "LED_CLIP", 17: "LED_TRIG",
-        18: "LCD_DC", 21: "LCD_CS", 22: "LCD_SCK", 23: "LCD_MOSI", 25: "LCD_RST", 28: "LCD_BL_N",
+        18: "LCD_DC", 21: "LCD_CS", 22: "LCD_SCK_M", 23: "LCD_MOSI_M", 25: "LCD_RST", 28: "LCD_BL_N",
         27: "VBUS_DET", 29: "EEP_A0",
         40: "ADC_POT0", 41: "ADC_POT1", 42: "ADC_POT2", 43: "ADC_PCV",
         44: "ADC_INL", 45: "ADC_INR", 46: "ADC_OUTL", 47: "ADC_OUTR"}
@@ -345,6 +345,8 @@ C("+5V", "GND", "10u", "C0805"); C("+3V3", "GND", "10u", "C0805"); C("+3V3", "GN
 group("FV_POT0..2 -> GP40-42 via 4.7k: the BAT54S clamp to +3.3VA can reach ~3.6V; RP2350 ADC pins are not 5V tolerant")
 for i in range(3):
     R("FV_POT%d" % i, "ADC_POT%d" % i, "4.7k", late=True)
+group("SPI to the display: 33R series at the module pins (source termination; the 60-70 mm runs have no solid return plane)")
+R("LCD_SCK_M", "LCD_SCK", "33", late=True); R("LCD_MOSI_M", "LCD_MOSI", "33", late=True)
 group("RESET + UART debug header")
 R("RUN", "+3V3", "10k")
 C("RUN", "GND", "100n")

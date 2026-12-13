@@ -22,10 +22,12 @@ BOARDS = {"front": "FV1_Front", "main": "FV1_Main"}
 # parts per line in docs/bom/<board>_jlc_quote.csv. Not saved to the cart.
 CART = {"front": {"date": "2026-12-06", "boards": 5, "pcb": 7.70, "pcba": 82.39, "feeders": 38.75},
         "main": {"date": "2026-12-06", "boards": 5, "pcb": 7.70, "pcba": 88.66, "feeders": 41.85}}
-# SMD, but fitted by hand: not stocked at LCSC, a module, or the only part on the top side of the front board
+# SMD, but fitted by hand: not stocked at LCSC, a module, or on the top side of the front board (saves two-sided PCBA)
 HAND = {"U3": "FV-1 不在 LCSC：自購（Spin / 代理商）後手焊",
         "U7": "城堡孔模組：自購後手焊",
-        "J13": "前板正面唯一 SMD：0.5 mm 腳距，熱風槍手焊（省雙面貼片）"}
+        "J13": "前板正面 SMD：0.5 mm 腳距，熱風槍手焊（省雙面貼片）",
+        "R109": "前板正面，LCD_SCK 33Ω 源端串阻（U7 GP22 正對面）：裝顯示模組前手焊",
+        "R110": "前板正面，LCD_MOSI 33Ω 源端串阻（U7 GP23 正對面）：裝顯示模組前手焊"}
 HAND["SW3"] = "LCSC 缺貨（報價時庫存不足 5 顆）：自購 TL3342 手焊"
 LOWSTOCK = {"Y1": "JLCPCB 標為「加工困難」：下單後人工審核，可能加收費用"}
 

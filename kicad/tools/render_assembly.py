@@ -4,7 +4,7 @@ Run:  Blender --background --python tools/render_assembly.py -- <dir with Front.
 The GLBs come from kicad-cli (see docs): `pcb export glb --user-origin 98.25x39.75mm ...`, so both boards share
 the panel's top-left corner as origin (x right, y down = -Y here, F side = +Z).
 Stack (mm): panel front z = +1.6, panel back z = 0; front board F surface z = -10 (jack bodies / USB-C reach the panel);
-main board F surface 11 mm further back (8.5 mm socket + 2.5 mm header plastic), joined by M3 standoffs.
+main board F surface 11 mm further back (8.5 mm socket + 2.5 mm header plastic), held by the two B2B pairs (top and bottom); no standoffs.
 The panel is FV1_Panel's own GLB (black mask, ENIG art, silk: kicad-cli takes the colours from its stackup); jacks, pots, the encoder, the USB-C and the 2.0" display come from the board GLB.
 Writes assembly_front.png, assembly_side.png, assembly_rear.png and assembly.glb (Draco) to <out dir>."""
 import bpy, bmesh, math, os, sys
@@ -27,8 +27,7 @@ PARTS = [("IN L", "jack", 6.6, 18.3), ("IN R", "jack", 19.1, 18.3), ("OUT L", "j
 HOLE = {"jack": 6.0, "enc": 7.0, "pot": 7.0, "btn": 5.0, "led": 3.2}
 WIN = (18.25, 59.1, 32.0, 42.0)          # display window centre x, y, w, h
 RAIL = [(7.5, 3.0), (43.06, 3.0), (7.5, 125.5), (43.06, 125.5)]
-STANDOFF = [(31.75, 35.25), (44.75, 100.25)]   # board (30, 25) and (43, 90) + (1.75, 10.25)
-LCD_POST = (33.25, 27.7)                         # M2 post under the display module, board (31.5, 17.45)
+LCD_POSTS = [(3.25, 27.7), (33.25, 27.7)]      # M2 posts under the display's top edge, board (1.5 / 31.5, 17.45) + (1.75, 10.25)
 
 
 def P(x, y, z=0.0):
@@ -121,10 +120,9 @@ for n, t, x, y in PARTS:
 glass_m = mat("screen", (0.0, 0.0, 0.0), rough=0.4, emit=(0.02, 0.12, 0.35), strength=2.0, spec=0.05)
 box(30.6, 40.8, 0.05, P(18.25, 59.1, 0.2), "lcd_aa", glass_m)
 
-# ---------------------------------------------------------------- M3 standoffs between the boards
-for x, y in STANDOFF:
-    cyl(2.75, 11.0, P(x, y, MAIN_Z + 5.5), 6, "standoff", brass)
-cyl(1.75, 6.6, P(LCD_POST[0], LCD_POST[1], FRONT_Z + 3.3), 16, "lcd_post", brass)   # front board F -> module PCB
+# ---------------------------------------------------------------- M2 posts: front board F -> display module PCB
+for x, y in LCD_POSTS:
+    cyl(1.75, 6.6, P(x, y, FRONT_Z + 3.3), 16, "lcd_post", brass)
 
 # ---------------------------------------------------------------- lights, world, render
 w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True

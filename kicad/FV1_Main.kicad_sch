@@ -61,7 +61,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid 8018f329-f49c-5c7d-a914-d7193f4cd91c)
+		(uuid 48d32dea-e7d3-5135-86b9-dd07d2731ab3)
 	)
 	(sheet
 		(at 140 40)
@@ -114,7 +114,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid 222f17af-8b5e-5fe5-841c-98725bfc7ef9)
+		(uuid 52079d43-d64b-58cd-9743-f281be7b658c)
 	)
 	(sheet
 		(at 250 40)
@@ -167,7 +167,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid caf42b52-7cb3-5828-9c27-4a85079596fb)
+		(uuid 0d902d5b-9fec-54bf-9b4f-ae497625dcc9)
 	)
 	(sheet
 		(at 30 90)
@@ -220,7 +220,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid 825d564d-7a07-5cdf-8ffa-5776161cc624)
+		(uuid cc52e552-f225-5989-b26f-8bf080fa2508)
 	)
 	(text "MAIN board  (Eurorack power, FV-1, op-amps; headers to front board)"
 		(exclude_from_sim no)
@@ -232,7 +232,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid 1c398917-ceca-57f8-80fc-f6323eb2fa49)
+		(uuid 7e846a44-8509-57f6-966a-956aee99057a)
 	)
 	(text "FV-1 FX Adv  -  derived from Hagiwo 'FV-1 DSP multi-effect' (note.com/solder_state, 2021)"
 		(exclude_from_sim no)
@@ -243,7 +243,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid 59886d90-a2f6-5927-b9c5-7b3e2e83a65a)
+		(uuid c910ee8f-5a88-5878-ab20-ccaf35854fcd)
 	)
 	(text "Changes vs. original: RP2350B-MINI-A module (RP2350B, 16MB flash) replaces Arduino Nano; it serves the FV-1 EEPROM bus as a PIO I2C target"
 		(exclude_from_sim no)
@@ -254,7 +254,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid 0ebbf23e-fafe-510f-84e7-1b07a86de6fe)
+		(uuid cde3695c-1d87-5632-a06a-f070bfca708b)
 	)
 	(text "  (addr 0x50, ~250-380 kHz, no clock stretching) from a 16 MB QSPI library -> thousands of programs instead of 16; optional real 24LC32A (DNP) as fallback."
 		(exclude_from_sim no)
@@ -265,7 +265,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid f5afb1a3-abcf-5c15-b837-293fe86be13e)
+		(uuid c039432e-7b03-55a2-84f9-1f06d4748764)
 	)
 	(text "Stereo I/O on +/-12V TL074/TL072 (original: mono, single-supply Vin/2 bias). POT+CV summed passively and clamped"
 		(exclude_from_sim no)
@@ -276,7 +276,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid 301a442d-21db-59fa-8477-125d262d0e66)
+		(uuid 7ad15199-ac6e-58e3-923f-8796dc0c45cc)
 	)
 	(text "  straight into FV-1 POT0-2 (no PWM, no 5V overdrive); RP2350 ADC only monitors them for the SPI colour display."
 		(exclude_from_sim no)
@@ -287,7 +287,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid 9bec3bf7-4a2c-5a00-b9eb-f8d05686b4ad)
+		(uuid 708000d1-3655-5095-880d-7992288b2d5a)
 	)
 	(text "RP2350 ADC GP44-47 sample INAMP L/R and OUT L/R (AC coupled, passive bias) for the display's VU meters, scope and spectrum."
 		(exclude_from_sim no)
@@ -298,7 +298,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid ed3ea3a9-1aa0-514e-a974-e5fa5513a237)
+		(uuid 137f40f5-4a5c-5364-bc5a-c6af63f3616c)
 	)
 	(text "Power: Eurorack 10-pin, reverse protected, +12V->L78M05->5V, diode-OR with USB VBUS, AP2112K-3.3 for FV-1; module LDO for digital 3V3."
 		(exclude_from_sim no)
@@ -309,7 +309,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid 48d32dea-e7d3-5135-86b9-dd07d2731ab3)
+		(uuid a8a1c4ff-f92d-5de1-ba59-a0b0d39eb5e9)
 	)
 	(text "Panel USB-C: firmware (UF2) + program library (USB MSC). USB VBUS never back-feeds the rack."
 		(exclude_from_sim no)
@@ -320,7 +320,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid 52079d43-d64b-58cd-9743-f281be7b658c)
+		(uuid ab430600-47b0-5647-b408-e57deaef3e8d)
 	)
 	(sheet_instances
 		(path "/"

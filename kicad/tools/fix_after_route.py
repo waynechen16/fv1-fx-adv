@@ -4,8 +4,9 @@ Usage: KPY fix_after_route.py <board.kicad_pcb>"""
 import sys, pcbnew
 f = sys.argv[1]
 b = pcbnew.LoadBoard(f)
-OX, OY, MM, mm = 100.0, 50.0, pcbnew.FromMM, pcbnew.ToMM
+MM, mm = pcbnew.FromMM, pcbnew.ToMM
 eb = b.GetBoardEdgesBoundingBox()
+OX, OY = mm(eb.GetLeft()), mm(eb.GetTop())   # local frame = board edge top-left
 W, H = mm(eb.GetWidth()), mm(eb.GetHeight())
 obst = []
 for fp in b.Footprints():
