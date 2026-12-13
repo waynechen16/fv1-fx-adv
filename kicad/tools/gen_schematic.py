@@ -179,7 +179,7 @@ sheet("fv1.kicad_sch", "FV-1 DSP core (program select + EEPROM bus driven by RP2
 group("Spin FV-1")
 P("U", "FV1_Adv:FV-1", "FV-1 (SPN1001)", "Package_SO:SOIC-28W_7.5x17.9mm_P1.27mm",
   {"1": "FV_LIN", "2": "FV_RIN", "3": "FV_MID", "5": "FV_CLIP_P", "10": "FV_X1", "9": "FV_X2",
-   "13": "FV_T0_P", "12": "GND", "14": "FV_SCL", "15": "FV_SDA",
+   "13": "FV_T0_P", "12": "GND", "14": "FV_SCL_D", "15": "FV_SDA_D",
    "28": "FV_LOUT", "27": "FV_ROUT", "26": "FV_REFP", "25": "GND",
    "20": "FV_POT0", "21": "FV_POT1", "22": "FV_POT2",
    "16": "FV_S0_P", "17": "FV_S1_P", "18": "FV_S2_P",
@@ -213,6 +213,16 @@ group("EEPROM I2C pull-ups: always fitted (FV-1 SCL/SDA and the RP2350 PIO targe
 R("FV_SDA", "+3.3VA", "2.2k")
 R("FV_SCL", "+3.3VA", "2.2k")
 R("EEP_A0", "GND", "10k")
+group("Bus isolation: TS5A23157 SPDT, COM = FV-1 pin, NC = shared bus, NO = open. IN = EEP_A0:"
+      " A0 low -> FV-1 on the bus (normal, plan C); A0 high -> FV-1 cut off while the RP2350 is master (plan B write, boot probe)")
+u_sw = late_ref("U")
+P(u_sw, "Analog_Switch:TS5A23157DGS", "TS5A23157DGSR", "Package_SO:TSSOP-10_3x3mm_P0.5mm",
+  {"1": "EEP_A0", "10": "FV_SCL_D", "9": "FV_SCL", "2": None}, unit=1, fixed_ref=True)
+P(u_sw, "Analog_Switch:TS5A23157DGS", "TS5A23157DGSR", "Package_SO:TSSOP-10_3x3mm_P0.5mm",
+  {"5": "EEP_A0", "6": "FV_SDA_D", "7": "FV_SDA", "4": None}, unit=2, fixed_ref=True)
+P(u_sw, "Analog_Switch:TS5A23157DGS", "TS5A23157DGSR", "Package_SO:TSSOP-10_3x3mm_P0.5mm",
+  {"3": "GND", "8": "+3.3VA"}, unit=3, fixed_ref=True)
+P("C110", "Device:C", "100n", FP["C"], {"1": "+3.3VA", "2": "GND"}, fixed_ref=True)   # fixed ref: a late C here would renumber the front board C101-C103
 
 # ---------------------------------------------------------------- 3. audio
 sheet("audio.kicad_sch", "Stereo audio (+/-12V): input scaling, FV-1 interface, DRY/WET buffer, output gain", "main")
@@ -324,11 +334,11 @@ note("On-module: ME6211 3V3 LDO fed from VBUS pin, 27R USB series R, 12 MHz, 16 
 note("Unused: GP19 (PSRAM CS on PSRAM variant), GP20 (on-module WS2812), GP24 (on-module VBUS divider).")
 note("Do not plug the module's own USB-C while rack-powered: rack 5V would reach the host. Use the panel USB-C.")
 note("BOOTSEL: on-module button or firmware reset_usb_boot(). Footprint: FV1_Adv:RP2350B-MINI-A_Castellated (from vendor STEP).")
-gpio = {0: "UART_TX", 1: "UART_RX", 2: "FV_SDA", 3: "FV_SCL",
+gpio = {0: "UART_TX", 1: "UART_RX", 2: "FV_SDA_M", 3: "FV_SCL_M",
         6: "FV_S0", 7: "FV_S1", 8: "FV_S2", 9: "FV_T0", 10: "ENC_A", 11: "ENC_B", 12: "ENC_SW",
         13: "BTN_BANK", 14: "TRIG_N", 15: "FV_CLIP", 16: "LED_CLIP", 17: "LED_TRIG",
         18: "LCD_DC", 21: "LCD_CS", 22: "LCD_SCK_M", 23: "LCD_MOSI_M", 25: "LCD_RST", 28: "LCD_BL_N",
-        27: "VBUS_DET", 29: "EEP_A0",
+        27: "VBUS_DET", 29: "EEP_A0_M",
         40: "ADC_POT0", 41: "ADC_POT1", 42: "ADC_POT2", 43: "ADC_PCV",
         44: "ADC_INL", 45: "ADC_INR", 46: "ADC_OUTL", 47: "ADC_OUTR"}
 # GP19 = PSRAM CS on PSRAM variant, GP20 = on-module WS2812, GP24 = on-module VBUS divider: left unused
@@ -347,6 +357,9 @@ for i in range(3):
     R("FV_POT%d" % i, "ADC_POT%d" % i, "4.7k", late=True)
 group("SPI to the display: 33R series at the module pins (source termination; the 60-70 mm runs have no solid return plane)")
 R("LCD_SCK_M", "LCD_SCK", "33", late=True); R("LCD_MOSI_M", "LCD_MOSI", "33", late=True)
+group("FV-1 bus guard: 220R in SDA/SCL (FV-1 SCK drive type undocumented; caps a fight at ~15 mA, low level stays <0.55 V), 1k in EEPROM A0")
+R("FV_SDA_M", "FV_SDA", "220", late=True); R("FV_SCL_M", "FV_SCL", "220", late=True)
+R("EEP_A0_M", "EEP_A0", "1k", late=True)
 group("RESET + UART debug header")
 R("RUN", "+3V3", "10k")
 C("RUN", "GND", "100n")
