@@ -6,8 +6,11 @@ Run with KiCad's bundled python (needs pcbnew):
   kicad-cli sch export netlist --format kicadsexpr -o front.net FV1_Front.kicad_sch
   $KPY tools/gen_pcb_front.py front.net
 
-Board: 48.6 x 108 mm, sits behind a 10HP panel (50.5 x 128.5) at panel x 1.75..50.35, y 10.25..118.25
-(1.6 mm wider than the main board on the right: the right column moved 1.6 mm right to make room for the display).
+Board: 50.2 x 108 mm (board x -1.6..48.6), behind a 10HP panel (50.5 x 128.5) at panel x 0.15..50.35, y 10.25..118.25.
+The left edge reaches 1.6 mm past the main board so the display's top-left M2 post sits fully on the board.
+B2B sockets: J14 (analog) at the top, J15 (digital / power) at the bottom, so the two boards hold each other at
+both ends and need no board-to-board standoffs. The display's top edge (opposite its soldered header) sits on
+two M2 posts.
 F side faces the panel; KiCad top view == panel front view:  pcb = panel - (1.75, 10.25).
 Panel fixing: the top row and the bottom row of jacks (4 + 4 nuts) hold the board to the panel.
 Panel parts (F): placed so their *shaft* lands on the panel coordinate.
@@ -24,6 +27,7 @@ FPD = "/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints"
 OUT = os.path.join(PRJ, "FV1_Front.kicad_pcb")
 OX, OY = 100.0, 50.0          # board top-left in KiCad page coords
 W, H = 48.6, 108.0
+XL = -1.6                     # board left edge (local x)
 PDX, PDY = 1.75, 10.25        # panel -> pcb offset
 POWER = {"GND", "+3V3", "+5V", "+12V", "-12V", "+3.3VA"}
 mm, MM = pcbnew.ToMM, pcbnew.FromMM
@@ -159,33 +163,62 @@ for ref, px, py, deg in PANEL:
         assert abs(lx - (sx - ox + ex[0])) < 1e-3 and abs(ly - (sy - oy + ex[1])) < 1e-3, (ref, pad.GetNumber())
 
 # ---------------------------------------------------------------- rear: module, B2B, UART
-u7 = place("U7", 0, 0, 0, "B")          # behind the display, below the top jack row
-x0, y0, x1, y1 = crt(u7)
-u7.SetPosition(V(0.6 - x0, 14.6 - y0))
-ux0, uy0, ux1, uy1 = crt(u7)
-j14 = place_crt("J14", 90, "B", left=0.8, top=uy1 + 0.4)
-j15 = place_crt("J15", 90, "B", left=0.8, top=crt(j14)[3] + 0.3)
-j12 = place_crt("J12", 0, "B", left=crt(j14)[2] + 1.0, top=uy1 + 0.6)
+LCDH = [(1.5, 17.45), (31.5, 17.45)]   # 2.0in module top holes (opposite its soldered header): M2 posts
 
-# mounting holes (M3, NPTH): front<->main standoffs
-HOLES = [(30.0, 25.0), (43.0, 90.0)]   # top: between U7 and SW1 (front) / RV1 and RV2 (main); bottom: next to U6
-for i, (hx, hy) in enumerate(HOLES):
-    h = pcbnew.FootprintLoad(os.path.join(FPD, "MountingHole.pretty"), "MountingHole_3.2mm_M3")
-    h.SetFPID(pcbnew.LIB_ID("MountingHole", "MountingHole_3.2mm_M3"))
-    h.SetReference("H%d" % (i + 1))
-    h.SetValue("M3 standoff")
-    h.SetBoardOnly(True)
-    h.SetExcludedFromBOM(True)
-    h.SetExcludedFromPosFiles(True)
-    board.Add(h)
-    h.SetPosition(V(hx, hy))
-    FP[h.GetReference()] = h
-# M2 standoff for the 2.0in module's top-right hole (top-left sits over U7 and past the board edge: spacer pad there)
-h = pcbnew.FootprintLoad(os.path.join(FPD, "MountingHole.pretty"), "MountingHole_2.2mm_M2")
-h.SetFPID(pcbnew.LIB_ID("MountingHole", "MountingHole_2.2mm_M2"))
-h.SetReference("H3"); h.SetValue("M2 standoff (LCD)")
-h.SetBoardOnly(True); h.SetExcludedFromBOM(True); h.SetExcludedFromPosFiles(True)
-board.Add(h); h.SetPosition(V(31.5, 17.45)); FP["H3"] = h
+
+def place_rows(ref, cx, yrow):
+    """2-row B2B socket on the rear, rows horizontal: courtyard centred on x = cx, upper pad row at y = yrow."""
+    fp = place_crt(ref, 90, "B", left=0, top=0)
+    x0, y0, x1, y1 = crt(fp)
+    ys = sorted({round(loc(p.GetPosition())[1], 3) for p in fp.Pads()})
+    assert len(ys) == 2, (ref, ys)
+    p = fp.GetPosition()
+    fp.SetPosition(pcbnew.VECTOR2I(p.x + MM(cx - (x0 + x1) / 2), p.y + MM(yrow - ys[0])))
+    return fp
+
+
+# top: J14 between the two display posts, its pads clear of the top jack pins (y <= 14.0)
+j14 = place_rows("J14", (LCDH[0][0] + LCDH[1][0]) / 2, 16.0)
+# bottom: J15 under the display's lower edge, just above the J11 header (the socket pins come through to the F side,
+# so they must sit under the display PCB, 6.6 mm up, not under a pot or jack body)
+j15 = place_rows("J15", 12.0, 70.6)
+u7 = place("U7", 0, 0, 0, "B")          # behind the display, below J14
+x0, y0, x1, y1 = crt(u7)
+u7.SetPosition(V(0.6 - x0, crt(j14)[3] + 0.4 - y0))
+ux0, uy0, ux1, uy1 = crt(u7)
+j12 = place_crt("J12", 90, "B", left=0.8, top=uy1 + 0.4)
+for ref in ("J14", "J15"):   # no THT pad of a panel part within 0.3 mm of a socket pad
+    for p in FP[ref].Pads():
+        for r2, *_ in PANEL:
+            for q in FP[r2].Pads():
+                d = (p.GetPosition() - q.GetPosition()).EuclideanNorm()
+                assert mm(d) > (mm(p.GetSize().x) + mm(q.GetSize().x)) / 2 + 0.3, (ref, p.GetNumber(), r2, q.GetNumber(), mm(d))
+for ref in ("J14", "J15"):   # socket pins (F side) not under any panel part body
+    for p in FP[ref].Pads():
+        for r2, *_ in PANEL:
+            if r2 != "J11":
+                assert not FP[r2].GetCourtyard(pcbnew.F_CrtYd).Collide(p.GetPosition()), (ref, p.GetNumber(), "under", r2)
+for hx, hy in LCDH:          # the M2 screw heads on the rear (3.8 mm) clear the sockets
+    for ref in ("J14", "U7"):
+        a = crt(FP[ref])
+        assert a[2] < hx - 2.0 or a[0] > hx + 2.0 or a[3] < hy - 2.0 or a[1] > hy + 2.0, (ref, "hits LCD post", hx, hy)
+
+# M2 posts (NPTH) for the display's top edge; no front<->main standoffs (the B2B pair holds the main board)
+for i, (hx, hy) in enumerate(LCDH):
+    h = pcbnew.FootprintLoad(os.path.join(FPD, "MountingHole.pretty"), "MountingHole_2.2mm_M2")
+    h.SetFPID(pcbnew.LIB_ID("MountingHole", "MountingHole_2.2mm_M2"))
+    h.SetReference("H%d" % (i + 1)); h.SetValue("M2 post (LCD)")
+    h.SetBoardOnly(True); h.SetExcludedFromBOM(True); h.SetExcludedFromPosFiles(True)
+    board.Add(h); h.SetPosition(V(hx, hy)); FP[h.GetReference()] = h
+    z = pcbnew.ZONE(board); z.SetIsRuleArea(True); z.SetZoneName("standoff_H%d" % (i + 1))   # no tracks under post / screw head
+    z.SetDoNotAllowTracks(True); z.SetDoNotAllowVias(True); z.SetDoNotAllowZoneFills(False)
+    z.SetDoNotAllowPads(False); z.SetDoNotAllowFootprints(False)
+    ls = pcbnew.LSET(); ls.AddLayer(pcbnew.F_Cu); ls.AddLayer(pcbnew.B_Cu); z.SetLayerSet(ls)
+    o = z.Outline(); o.NewOutline()
+    for k in range(16):
+        a = 2 * math.pi * (k + .5) / 16; R = 2.2 / math.cos(math.pi / 16)
+        o.Append(MM(OX + hx + R * math.cos(a)), MM(OY + hy + R * math.sin(a)))
+    board.Add(z)
 
 # ---------------------------------------------------------------- auto-place rear SMD
 RES, EM = 0.2, 0.5
@@ -231,8 +264,8 @@ def block_fp(fp):
 
 for r in PLACED:
     block_fp(FP[r])
-for hx, hy in HOLES:              # standoff body (5.5 mm hex) on the rear
-    mark(hx - 3.0, hy - 3.0, hx + 3.0, hy + 3.0)
+for hx, hy in LCDH:               # M2 screw head (3.8 mm) on the rear
+    mark(hx - 2.3, hy - 2.3, hx + 2.3, hy + 2.3)
 mark(W / 2 - 15, H - 2.6, W / 2 + 15, H - 0.6)   # rear silkscreen title
 
 rel = {}
@@ -332,7 +365,7 @@ while todo:
 # ---------------------------------------------------------------- outline, text, save
 r = pcbnew.PCB_SHAPE(board)
 r.SetShape(pcbnew.SHAPE_T_RECT)
-r.SetStart(V(0, 0))
+r.SetStart(V(XL, 0))
 r.SetEnd(V(W, H))
 r.SetLayer(pcbnew.Edge_Cuts)
 r.SetWidth(MM(0.1))
@@ -381,7 +414,7 @@ for i, a in enumerate(refs):
         if ox_ > 0 and oy_ > 0:
             print("FAB OVERLAP %s/%s %.2f x %.2f" % (a, b, ox_, oy_))
 for ref, f in fab.items():
-    if f[0] < 0 or f[1] < 0 or f[2] > W or f[3] > H:
+    if f[0] < XL or f[1] < 0 or f[2] > W or f[3] > H:
         print("FAB past board edge:", ref, ["%.2f" % v for v in f])
 print("U7 courtyard", ["%.1f" % v for v in crt(u7)], " J15", ["%.1f" % v for v in crt(j15)],
       " J14", ["%.1f" % v for v in crt(j14)], " J12", ["%.1f" % v for v in crt(j12)])

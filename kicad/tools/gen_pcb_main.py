@@ -6,7 +6,8 @@ Run with KiCad's bundled python (needs pcbnew):
   kicad-cli sch export netlist --format kicadsexpr -o main.net FV1_Main.kicad_sch
   $KPY tools/gen_pcb_main.py main.net
 
-Board: 47 x 108 mm (10HP), same outline and M3 standoff holes as FV1_Front, stacked behind it.
+Board: 47 x 100 mm (10HP), at front-board y 8..108 (same x as FV1_Front 0..47), stacked behind it.
+No standoffs: J16 (analog, top) and J17 (digital / power, bottom) mate with the front sockets at both ends.
 KiCad top view == panel front view (as for the front board): F side faces the front board.
 F side: only the B2B pin headers (stock, rotated 180 deg so pin N lands on the front socket's pin N;
 checked against FV1_Front.kicad_pcb). Everything else (SMD for SMT assembly, Eurorack header,
@@ -23,7 +24,8 @@ FPD = "/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints"
 OUT = os.path.join(PRJ, "FV1_Main.kicad_pcb")
 FRONT = os.path.join(PRJ, "FV1_Front.kicad_pcb")
 OX, OY = 100.0, 50.0          # board top-left in KiCad page coords
-W, H = 47.0, 108.0
+W, H = 47.0, 108.0            # grid extent (local frame shared with FV1_Front)
+YT = 8.0                      # board top edge: 47 x 100 mm
 PDX, PDY = 1.75, 10.25         # panel -> pcb offset
 POWER = {"GND", "+3V3", "+5V", "+12V", "-12V", "+3.3VA", "VBUS"}
 mm, MM = pcbnew.ToMM, pcbnew.FromMM
@@ -143,22 +145,27 @@ for mref, fref in (("J16", "J14"), ("J17", "J15")):
     print("%s pin-for-pin on front %s (%d pins)" % (mref, fref, len(fpads)))
 
 # ---------------------------------------------------------------- major parts (B side, rear)
-HOLES = [(30.0, 25.0), (43.0, 90.0)]   # top: between U7 and SW1 (front) / RV1 and RV2 (main); bottom: next to U6 -- same as FV1_Front
+HOLES = []                      # no board-to-board standoffs
 MAJOR = [  # ref, x, y, rotation  (footprint origin, PCB coords)
-    ("U3", 14.0, 33.0, 0),     # FV-1 SOIC-28W, above the B2B headers
-    ("U2", 6.0, 17.0, 0),      # AP2112K-3.3 -> +3.3VA, next to the FV-1
-    ("RV1", 36.0, 18.0, 0),    # IN L gain trim (adjust from the rear)
-    ("RV2", 36.0, 34.0, 0),    # IN R gain trim
-    ("U5", 36.0, 70.0, 0),     # TL074: input amps + DRY/WET buffers
-    ("U6", 36.0, 83.0, 0),     # TL072: output gain stages
-    ("U1", 38.0, 100.0, 0),     # L78M05 DPAK (large copper pour for heat)
-    ("J1", 16.8, 103.4, 90),    # Eurorack 2x5 shrouded, horizontal, near the bottom edge
+    ("RV1", 36.0, 13.0, 0),    # IN L gain trim (adjust from the rear), beside J16 (audio at the top)
+    ("RV2", 36.0, 20.0, 0),    # IN R gain trim
+    ("U5", 36.0, 32.0, 0),     # TL074: input amps + DRY/WET buffers
+    ("U6", 36.0, 46.0, 0),     # TL072: output gain stages
+    ("U4", 14.0, 27.0, 0),     # 24LC32A (DNP), below J16
+    ("U3", 14.0, 46.0, 0),     # FV-1 SOIC-28W, mid-board between the two B2B headers
+    ("U2", 6.0, 64.0, 0),      # ADP150 -> +3.3VA, below the FV-1
+    ("U1", 38.0, 100.0, 0),    # L78M05 DPAK (large copper pour for heat)
+    ("J1", 16.8, 103.4, 90),   # Eurorack 2x5 shrouded, horizontal, near the bottom edge
 ]
 for ref, x, y, deg in MAJOR:
     place(ref, x, y, deg, "B")
 for ref, *_ in MAJOR:
     x0, y0, x1, y1 = crt(FP[ref])
-    assert x0 >= 0.4 and y0 >= 0.4 and x1 <= W - 0.4 and y1 <= H - 0.4, (ref, crt(FP[ref]))
+    assert x0 >= 0.4 and y0 >= YT + 0.4 and x1 <= W - 0.4 and y1 <= H - 0.4, (ref, crt(FP[ref]))
+    for hr in ("J16", "J17"):   # clear of the B2B header pins (they come through to the rear)
+        for p in FP[hr].Pads():
+            px, py = loc(p.GetPosition())
+            assert not (x0 - 1.2 < px < x1 + 1.2 and y0 - 1.2 < py < y1 + 1.2), (ref, "on", hr, p.GetNumber())
     for hx, hy in HOLES:   # keep the standoff (5.5 mm hex) clear
         assert x1 < hx - 3.0 or x0 > hx + 3.0 or y1 < hy - 3.0 or y0 > hy + 3.0, (ref, "hits hole", hx, hy)
 j1 = FP["J1"]
@@ -195,7 +202,7 @@ def mark(x0, y0, x1, y1):
 
 
 def free(x0, y0, x1, y1):
-    if x0 < EM or y0 < EM or x1 > W - EM or y1 > H - EM:
+    if x0 < EM or y0 < YT + EM or x1 > W - EM or y1 > H - EM:
         return False
     i0, i1 = _span(x0, x1, GW)
     j0, j1 = _span(y0, y1, GH)
@@ -318,7 +325,7 @@ while todo:
 # ---------------------------------------------------------------- outline, text, save
 r = pcbnew.PCB_SHAPE(board)
 r.SetShape(pcbnew.SHAPE_T_RECT)
-r.SetStart(V(0, 0))
+r.SetStart(V(0, YT))
 r.SetEnd(V(W, H))
 r.SetLayer(pcbnew.Edge_Cuts)
 r.SetWidth(MM(0.1))
