@@ -356,13 +356,13 @@ P("J", "Connector_Generic:Conn_01x04", "UART",
   {"1": "+3V3", "2": "GND", "3": "UART_TX", "4": "UART_RX"})
 group("Panel USB-C -> module PAD1/PAD2 (27R on module)")
 P("J", "Connector:USB_C_Receptacle_USB2.0_16P", "USB-C vertical (panel)",
-  "FV1_Adv:USB_C_Receptacle_SHOUHAN_TYPE-C-16PLT-H10.0_Vertical",
+  "FV1_Adv:USB_C_Receptacle_16P_SMD_H13.1_Vertical",
   {"A4": "VBUS", "A9": "VBUS", "B4": "VBUS", "B9": "VBUS", "A1": "GND", "A12": "GND", "B1": "GND",
    "B12": "GND", "A5": "CC1", "B5": "CC2", "A6": "USB_DP", "B6": "USB_DP", "A7": "USB_DM",
-   "B7": "USB_DM", "A8": None, "B8": None, "SH": "USB_SHLD"})
+   "B7": "USB_DM", "A8": None, "B8": None, "SH": "GND"})   # 13.1H: shell legs sit on the GND contact pads
 R("CC1", "GND", "5.1k"); R("CC2", "GND", "5.1k")
 C("VBUS", "GND", "1u", late=True)   # local VBUS decoupling at J13
-R("USB_SHLD", "GND", "1M"); C("USB_SHLD", "GND", "4.7n")
+R("USB_SHLD", "GND", "1M", dnp=True); C("USB_SHLD", "GND", "4.7n", dnp=True)   # shell = GND now: RC unused, kept DNP so the refs stay
 P("U", "Power_Protection:USBLC6-2SC6", "USBLC6-2SC6", "Package_TO_SOT_SMD:SOT-23-6",
   {"1": "USB_DP", "6": "USB_DP", "3": "USB_DM", "4": "USB_DM", "5": "VBUS", "2": "GND"})
 R("VBUS", "VBUS_DET", "4.7k"); R("VBUS_DET", "GND", "6.8k")  # 5V -> 2.96V; <=8.2k pull-down (RP2350-E9), swamps SS14 leakage
