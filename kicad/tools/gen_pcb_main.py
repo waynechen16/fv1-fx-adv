@@ -259,6 +259,7 @@ OVR = {"C1": [("D1", "1")], "C3": [("D1", "1")], "C2": [("D2", "2")], "C4": [("D
        "C9": [("U2", "1")], "C10": [("U2", "5")],
        "C11": [("U3", "6")], "C12": [("U3", "8")], "C13": [("U3", "23")], "C14": [("U3", "23")],
        "C20": [("U4", "8")], "C31": [("U5", "4")], "C32": [("U5", "11")], "C33": [("U6", "8")], "C34": [("U6", "4")]}
+FIRST = {"C11", "C12", "C13", "C14"}   # FV-1 decoupling: placed before the signal parts so they sit at the pins
 
 
 def anchor(ref, placed):
@@ -267,7 +268,7 @@ def anchor(ref, placed):
         if not all(r2 in placed for r2, _ in OVR[ref]):
             return None
         pts = [pt for r2, p2 in OVR[ref] for pt in pads_of(r2, p2)]
-        return 0, (sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts))
+        return (-1 if ref in FIRST else 0), (sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts))
     groups = {}
     for (rr, pin), n in pinnet.items():
         if rr != ref or n in POWER or n.startswith("unconnected"):

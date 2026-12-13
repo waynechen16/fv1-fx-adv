@@ -132,13 +132,13 @@
 	)
 	(footprint "asm:FV1_Main"
 		(layer "F.Cu")
-		(uuid "4880bae3-cc2a-4c18-88f3-8564b203a2e7")
+		(uuid "ccc7a8e6-af37-4a58-9c6a-7fd87e392ec8")
 		(at 98.25 39.75)
 		(property "Reference" "ASM2"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
-			(uuid "58c332d2-aaeb-42f2-8b5f-8624c8fd6088")
+			(uuid "2d6dbe4f-c3c3-419d-ac27-dfed1afe38f4")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -149,7 +149,7 @@
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "69c5d90d-2e86-4a02-abdc-76b80f6798f7")
+			(uuid "f4bb3cd1-8525-4226-a872-463918d4e000")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -160,7 +160,7 @@
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "7fff6f77-5717-49ba-b279-d7bdc25c6805")
+			(uuid "58b3985d-fab5-4af9-8aa4-007493224148")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -171,7 +171,7 @@
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "7c83b047-ef7d-44cc-8202-17b530a6acef")
+			(uuid "68aa92e3-8f78-4df8-8526-fb9a45f2718b")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -195,13 +195,13 @@
 	)
 	(footprint "asm:FV1_Front"
 		(layer "F.Cu")
-		(uuid "950d4279-cd3e-481f-8836-47be7c43402e")
+		(uuid "deea26e2-b64b-4ab2-9c45-76f5f13c4105")
 		(at 98.25 39.75)
 		(property "Reference" "ASM1"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
-			(uuid "7eb06428-0400-456d-93ae-8ec68c0f2321")
+			(uuid "aad342ec-f208-4df2-a23b-4643b2e1b4e1")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -212,7 +212,7 @@
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "a2110a01-8585-463e-883d-1bbca1821daa")
+			(uuid "20bc71b1-3a93-470d-b837-4fdfee45bc22")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -223,7 +223,7 @@
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "5b2efabb-7644-48bf-b406-639554d355cb")
+			(uuid "68696b61-75f8-4e4e-9a46-642713613141")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -234,7 +234,7 @@
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "0afbf1c6-3f5e-4f07-ba05-1f2a94eae93c")
+			(uuid "c297d1e8-0778-46dc-85db-383579efd7ff")
 			(effects
 				(font
 					(size 1.27 1.27)

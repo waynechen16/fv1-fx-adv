@@ -248,7 +248,13 @@ def free(x0, y0, x1, y1):
     return True
 
 
-AUTO = sorted(r for r in comps if FP[r].GetPosition() == pcbnew.VECTOR2I(0, 0) and r not in ("U7",))
+# SPI 33R source termination (R109 SCK, R110 MOSI): the rear around U7's GP22/GP23 castellations (x 2.1, y 26-27.5)
+# is full, so they sit on the front face straight opposite those pins, under the display module (~6 mm clearance).
+# Hand-soldered, before the display goes on.
+SPI_R = {"R109": (4.2, 28.6), "R110": (4.2, 25.1)}
+for _r, (_x, _y) in SPI_R.items():
+    place(_r, _x, _y, 0, "F")
+AUTO = sorted(r for r in comps if FP[r].GetPosition() == pcbnew.VECTOR2I(0, 0) and r not in ("U7",) + tuple(SPI_R))
 PLACED = set(FP) - set(AUTO)
 
 
