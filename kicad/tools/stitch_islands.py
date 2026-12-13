@@ -16,6 +16,13 @@ def ok(o, p):
     if not o.PointInside(p): return False
     return all(o.PointInside(pcbnew.VECTOR2I(int(p.x + RN * math.cos(math.radians(a))), int(p.y + RN * math.sin(math.radians(a)))))
                for a in range(0, 360, 30))
+noVia = [z for z in list(b.Zones()) + [z for fp in b.GetFootprints() for z in fp.Zones()]
+         if z.GetIsRuleArea() and z.GetDoNotAllowVias()]                    # keepouts (e.g. under the standoff screws)
+holes = [(p.GetPosition(), max(p.GetDrillSize().x, p.GetDrillSize().y) / 2) for fp in b.GetFootprints() for p in fp.Pads()
+         if p.GetDrillSize().x > 0]
+def clear(p):   # outside keepouts, and the via drill 0.5 mm from any pad hole
+    return (not any(z.Outline().Collide(p, MM(0.3)) for z in noVia) and
+            all(math.hypot(p.x - c.x, p.y - c.y) > r + MM(0.15 + 0.5) for c, r in holes))
 vias = [pcbnew.VECTOR2I(v.GetPosition()) for v in b.GetTracks() if isinstance(v, pcbnew.PCB_VIA) and v.GetNetname() == "GND"]
 others = [t for t in b.GetTracks() if t.GetNetname() != "GND"]
 n = 0
@@ -34,7 +41,7 @@ for i in range(F.OutlineCount()):
         pts.sort(key=lambda q: (q[0] - cx) ** 2 + (q[1] - cy) ** 2)
         for x, y in pts:
             p = pcbnew.VECTOR2I(x, y)
-            if ok(fo, p) and ok(bo, p):
+            if ok(fo, p) and ok(bo, p) and clear(p):
                 best = p; break
         if best:
             v = pcbnew.PCB_VIA(b); v.SetPosition(best); v.SetWidth(MM(0.6)); v.SetDrill(MM(0.3)); v.SetNet(gnd); b.Add(v)

@@ -145,7 +145,10 @@ for mref, fref in (("J16", "J14"), ("J17", "J15")):
     print("%s pin-for-pin on front %s (%d pins)" % (mref, fref, len(fpads)))
 
 # ---------------------------------------------------------------- major parts (B side, rear)
-HOLES = []                      # no board-to-board standoffs
+# front<->main standoffs: SMT M3 nuts (D5.5 x 11) soldered on the front board rear, M3 screws from this board's rear.
+# Either side of J1: the nut holes on the front sit between the jack pins (x 9.2..13.0 and 34.2..38.0 keep 4.4 mm from them),
+# and the two screw heads (D5.5) clamp J1 (body 20.5 wide) with 0.8 mm each side. Same coordinates in tools/gen_pcb_front.py.
+HOLES = [(9.6, 104.3), (37.2, 104.3)]
 MAJOR = [  # ref, x, y, rotation  (footprint origin, PCB coords)
     ("RV1", 36.0, 13.0, 0),    # IN L gain trim (adjust from the rear), beside J16 (audio at the top)
     ("RV2", 36.0, 20.0, 0),    # IN R gain trim
@@ -154,8 +157,8 @@ MAJOR = [  # ref, x, y, rotation  (footprint origin, PCB coords)
     ("U4", 14.0, 27.0, 0),     # 24LC32A (DNP), below J16
     ("U3", 14.0, 46.0, 0),     # FV-1 SOIC-28W, mid-board between the two B2B headers
     ("U2", 6.0, 64.0, 0),      # ADP150 -> +3.3VA, below the FV-1
-    ("U1", 38.0, 100.0, 0),    # L78M05 DPAK (large copper pour for heat)
-    ("J1", 16.8, 103.4, 90),   # Eurorack 2x5 shrouded, horizontal, near the bottom edge
+    ("U1", 36.0, 84.0, 0),     # L78M05 DPAK (large copper pour for heat), above J1 (J1 is centred between the standoffs)
+    ("J1", 28.48, 103.4, 90),  # Eurorack 2x5 shrouded, horizontal, near the bottom edge, centred (body x 13.2..33.6)
 ]
 for ref, x, y, deg in MAJOR:
     place(ref, x, y, deg, "B")
@@ -171,18 +174,30 @@ for ref, *_ in MAJOR:
 j1 = FP["J1"]
 print("J1 courtyard", ["%.1f" % v for v in crt(j1)], "pin1 at", ["%.2f" % v for v in [loc(p.GetPosition()) for p in j1.Pads() if p.GetNumber() == "1"][0]])
 
-# mounting holes (M3, NPTH): front<->main standoffs (same positions as FV1_Front)
+# mounting holes (M3, plated, GND pad on both faces): front<->main standoffs (same positions as FV1_Front)
+gnd = board.FindNet("GND")
 for i, (hx, hy) in enumerate(HOLES):
-    h = pcbnew.FootprintLoad(os.path.join(FPD, "MountingHole.pretty"), "MountingHole_3.2mm_M3")
-    h.SetFPID(pcbnew.LIB_ID("MountingHole", "MountingHole_3.2mm_M3"))
+    h = pcbnew.FootprintLoad(os.path.join(FPD, "MountingHole.pretty"), "MountingHole_3.2mm_M3_Pad")
+    h.SetFPID(pcbnew.LIB_ID("MountingHole", "MountingHole_3.2mm_M3_Pad"))
     h.SetReference("H%d" % (i + 1))
-    h.SetValue("M3 standoff")
+    h.SetValue("M3 screw (SMT nut on front)")
     h.SetBoardOnly(True)
     h.SetExcludedFromBOM(True)
     h.SetExcludedFromPosFiles(True)
     board.Add(h)
     h.SetPosition(V(hx, hy))
+    for p in h.Pads():
+        p.SetNet(gnd)
     FP[h.GetReference()] = h
+    z = pcbnew.ZONE(board); z.SetIsRuleArea(True); z.SetZoneName("standoff_H%d" % (i + 1))   # no tracks / vias under the screw head
+    z.SetDoNotAllowTracks(True); z.SetDoNotAllowVias(True); z.SetDoNotAllowZoneFills(False)
+    z.SetDoNotAllowPads(False); z.SetDoNotAllowFootprints(False)
+    ls = pcbnew.LSET(); ls.AddLayer(pcbnew.F_Cu); ls.AddLayer(pcbnew.B_Cu); z.SetLayerSet(ls)
+    o = z.Outline(); o.NewOutline()
+    for k in range(16):
+        a = 2 * math.pi * (k + .5) / 16; R = 3.4 / math.cos(math.pi / 16)
+        o.Append(MM(OX + hx + R * math.cos(a)), MM(OY + hy + R * math.sin(a)))
+    board.Add(z)
 
 # ---------------------------------------------------------------- auto-place rear SMD
 RES, EM = 0.2, 0.5
@@ -228,9 +243,10 @@ def block_fp(fp):
 
 for r in PLACED:
     block_fp(FP[r])
-for hx, hy in HOLES:              # standoff body (5.5 mm hex) on the rear
-    mark(hx - 3.0, hy - 3.0, hx + 3.0, hy + 3.0)
-mark(W / 2 - 15, H - 2.6, W / 2 + 15, H - 0.6)   # rear silkscreen title
+for hx, hy in HOLES:              # M3 screw head (D5.5) on the rear
+    mark(hx - 3.3, hy - 3.3, hx + 3.3, hy + 3.3)
+TITLE = (W / 2, 77.5)             # rear silkscreen title, in the free band below J17 (J1 now fills the bottom edge)
+mark(TITLE[0] - 15, TITLE[1] - 1.0, TITLE[0] + 15, TITLE[1] + 1.0)
 mark(*crt(FP["J1"]))                              # keep the shroud / cable latch area free
 
 rel = {}
@@ -337,7 +353,7 @@ t.SetLayer(pcbnew.B_SilkS)
 t.SetMirrored(True)
 t.SetTextSize(pcbnew.VECTOR2I(MM(1.2), MM(1.2)))
 t.SetTextThickness(MM(0.18))
-t.SetPosition(V(W / 2, H - 1.6))
+t.SetPosition(V(*TITLE))
 board.Add(t)
 board.GetDesignSettings().SetAuxOrigin(V(0, 0))
 board.GetDesignSettings().SetGridOrigin(V(0, 0))

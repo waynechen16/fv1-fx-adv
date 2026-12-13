@@ -24,6 +24,7 @@ RULES = [  # footprint-name substring -> (model, offset, rotation)
     ("RV09_Single_Vertical", (RV09, (7.5, -2.5, 20), (0, 0, 90))),
     ("RK09L_Double_Vertical", (RV09, (10.0, -2.5, 20), (0, 0, 90))),
     ("USB_C_Receptacle_16P_SMD_H13.1", ("${KIPRJMOD}/3d/USB_C_16P_SMD_H13.1.step", (0, 0, 0), (0, 0, 0))),
+    ("SMT_Nut_M3_D5.5_L11", ("${KIPRJMOD}/3d/SMT_Nut_M3_D5.5_L11.step", (0, 0, 0), (0, 0, 0))),
     ("RotaryEncoder_Alps_EC11E-Switch_Vertical_H20mm", ("${KIPRJMOD}/3d/EC11-THT-20K-thread-black.step", (7.5, -2.5, 0), (0, 0, -90))),
 ]
 

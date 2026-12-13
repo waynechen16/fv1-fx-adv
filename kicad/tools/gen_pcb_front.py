@@ -220,6 +220,24 @@ for i, (hx, hy) in enumerate(LCDH):
         o.Append(MM(OX + hx + R * math.cos(a)), MM(OY + hy + R * math.sin(a)))
     board.Add(z)
 
+# front<->main standoffs: SMT M3 nuts (D5.5 x 11, boss D4 in a plated D4.1 hole) on the rear, either side of the main
+# board's J1; the holes sit between the jack pins (>= 4.4 mm from them). Same coordinates as HOLES in gen_pcb_main.py.
+NUTS = [(9.6, 104.3), (37.2, 104.3)]
+gnd = board.FindNet("GND")
+for i, (hx, hy) in enumerate(NUTS):
+    h = pcbnew.FootprintLoad(os.path.join(PRJ, "FV1_Adv.pretty"), "SMT_Nut_M3_D5.5_L11_Boss4.0")
+    h.SetFPID(pcbnew.LIB_ID("FV1_Adv", "SMT_Nut_M3_D5.5_L11_Boss4.0"))
+    h.SetReference("H%d" % (len(LCDH) + i + 1)); h.SetValue("M3 SMT nut 5.5x11")
+    h.SetBoardOnly(True); h.SetExcludedFromBOM(True); h.SetExcludedFromPosFiles(True)
+    board.Add(h); h.SetPosition(V(hx, hy)); flip(h)
+    for p in h.Pads():
+        p.SetNet(gnd)
+    FP[h.GetReference()] = h
+    for r2, *_ in PANEL:         # plated hole + 6.2 pad clear of every panel-part pin
+        for q in FP[r2].Pads():
+            d = mm((q.GetPosition() - h.GetPosition()).EuclideanNorm())
+            assert d > 3.1 + mm(q.GetSize().x) / 2 + 0.3, ("nut", hx, hy, r2, q.GetNumber(), d)
+
 # ---------------------------------------------------------------- auto-place rear SMD
 RES, EM = 0.2, 0.5
 GW, GH = int(W / RES) + 2, int(H / RES) + 2
@@ -273,6 +291,8 @@ for r in PLACED:
 for hx, hy in LCDH:               # M2 screw head (3.8 mm) on the rear
     mark(hx - 2.3, hy - 2.3, hx + 2.3, hy + 2.3)
 mark(W / 2 - 15, H - 2.6, W / 2 + 15, H - 0.6)   # rear silkscreen title
+for hx, hy in NUTS:               # nut pad (D6.2) on the rear
+    mark(hx - 3.4, hy - 3.4, hx + 3.4, hy + 3.4)
 
 rel = {}
 for r in AUTO:
@@ -380,8 +400,8 @@ t = pcbnew.PCB_TEXT(board)
 t.SetText("FV-1 FX Adv  FRONT  rev0")
 t.SetLayer(pcbnew.B_SilkS)
 t.SetMirrored(True)
-t.SetTextSize(pcbnew.VECTOR2I(MM(1.2), MM(1.2)))
-t.SetTextThickness(MM(0.18))
+t.SetTextSize(pcbnew.VECTOR2I(MM(1.0), MM(1.0)))   # 1.0: fits between the two standoff nut pads
+t.SetTextThickness(MM(0.15))
 t.SetPosition(V(W / 2, H - 1.6))
 board.Add(t)
 for k, line in enumerate(("github.com/waynechen16/fv1-fx-adv", "CERN-OHL-S-2.0")):   # licence notice (CERN-OHL-S asks for it)

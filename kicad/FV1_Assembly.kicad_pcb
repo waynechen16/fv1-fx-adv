@@ -130,78 +130,15 @@
 			(outputdirectory "")
 		)
 	)
-	(footprint "asm:FV1_Front"
-		(layer "F.Cu")
-		(uuid "014fe344-990f-4a82-8482-3263d5778323")
-		(at 98.25 39.75)
-		(property "Reference" "ASM1"
-			(at 0 0 0)
-			(layer "F.SilkS")
-			(hide yes)
-			(uuid "cd371e64-409f-484e-a2b3-672fbe0036af")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "FV1_Front"
-			(at 0 0 0)
-			(layer "F.Fab")
-			(hide yes)
-			(uuid "0b259998-0aa0-4fc5-933b-6f5571bb9201")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 0 0 0)
-			(layer "F.Fab")
-			(hide yes)
-			(uuid "4bad4546-c586-4d66-8953-138f9c3b14ae")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 0 0 0)
-			(layer "F.Fab")
-			(hide yes)
-			(uuid "252c9a9d-4043-4dcc-832f-d9436c2101c7")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(attr board_only exclude_from_pos_files exclude_from_bom)
-		(duplicate_pad_numbers_are_jumpers no)
-		(embedded_fonts no)
-		(model "${KIPRJMOD}/3d/asm/FV1_Front.step"
-			(offset
-				(xyz 0 0 -13.2)
-			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
-			)
-		)
-	)
 	(footprint "asm:FV1_Main"
 		(layer "F.Cu")
-		(uuid "a6cd8284-27b1-43df-8ba0-bb6dbd315cb9")
+		(uuid "461f9243-a252-4bf5-9923-af06cfb65b42")
 		(at 98.25 39.75)
 		(property "Reference" "ASM2"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
-			(uuid "36479d41-4c7a-4b3b-86f5-998c53690bb9")
+			(uuid "c895fcfd-7cbb-4734-a2af-9851bdd679f7")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -212,7 +149,7 @@
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "f2d51127-fd45-4432-8bd7-246abf1378fb")
+			(uuid "1ca84376-2e69-4f60-8b9a-80683561bb52")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -223,7 +160,7 @@
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "25113e4d-629f-4101-ae27-d00af6016ac1")
+			(uuid "8f7f199b-163b-4875-9d4f-0d459ceefe9a")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -234,7 +171,7 @@
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "f487b8e6-19b4-4691-a6f3-f7f12edd7d5b")
+			(uuid "df677efc-b9b1-4f19-8061-5cfda85a3d3e")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -247,6 +184,69 @@
 		(model "${KIPRJMOD}/3d/asm/FV1_Main.step"
 			(offset
 				(xyz 0 0 -25.8)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+	)
+	(footprint "asm:FV1_Front"
+		(layer "F.Cu")
+		(uuid "a1d715f7-73c9-474b-a5a5-8f51d918a68c")
+		(at 98.25 39.75)
+		(property "Reference" "ASM1"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "a2c7dbf4-d644-4cc5-bbc0-c0db1ff3cc07")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "FV1_Front"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "785c5cc4-afb6-4329-8e4e-ff6a9357f50c")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "678f4663-ff82-428f-a4bc-2ad962d44917")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "ba7e5d19-0e56-4d23-88f0-7d8b091c4bf0")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(attr board_only exclude_from_pos_files exclude_from_bom)
+		(duplicate_pad_numbers_are_jumpers no)
+		(embedded_fonts no)
+		(model "${KIPRJMOD}/3d/asm/FV1_Front.step"
+			(offset
+				(xyz 0 0 -13.2)
 			)
 			(scale
 				(xyz 1 1 1)
