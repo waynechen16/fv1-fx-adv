@@ -32,6 +32,7 @@ C31,131.125mm,-82.000mm,Bottom,90
 C32,140.875mm,-82.000mm,Bottom,90
 C33,138.475mm,-99.905mm,Bottom,0
 C34,133.525mm,-92.095mm,Bottom,0
+C110,118.550mm,-81.993mm,Bottom,90
 D1,118.320mm,-145.730mm,Bottom,0
 D2,128.480mm,-145.730mm,Bottom,0
 D3,130.960mm,-124.920mm,Bottom,0
@@ -44,8 +45,8 @@ R3,118.650mm,-85.415mm,Bottom,0
 R4,122.250mm,-86.285mm,Bottom,0
 R5,125.050mm,-92.755mm,Bottom,90
 R6,102.550mm,-94.775mm,Bottom,90
-R7,117.562mm,-83.020mm,Bottom,0
-R8,112.912mm,-82.055mm,Bottom,0
+R7,116.475mm,-73.095mm,Bottom,0
+R8,119.275mm,-74.765mm,Bottom,90
 R9,108.725mm,-78.905mm,Bottom,90
 R10,131.125mm,-85.340mm,Bottom,90
 R11,128.363mm,-74.170mm,Bottom,0
@@ -71,4 +72,5 @@ U2,106.000mm,-114.000mm,Bottom,0
 U3,114.000mm,-96.000mm,Bottom,0
 U5,136.000mm,-82.000mm,Bottom,0
 U6,136.000mm,-96.000mm,Bottom,0
+U101,114.000mm,-81.993mm,Bottom,0
 Y1,106.150mm,-89.860mm,Bottom,90

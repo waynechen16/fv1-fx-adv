@@ -78,7 +78,7 @@ footer{border-top:1px solid var(--rule)}
     </div>
     <p>主要改變：</p>
     <ul>
-      <li><b>記憶體</b>：RP2350 以 <b>PIO</b> 實作 I²C target 模擬 FV‑1 的 EEPROM（位址 0x50，SCL 約 250 kHz、不可 clock stretching），程式存在 16 MB flash；換程式只需寫入 RAM 槽位再切 S0–S2。24LC32A 位置保留（DNP），A0 已接 GPIO29，可直接切成備案 B。</li>
+      <li><b>記憶體</b>：RP2350 以 <b>PIO</b> 實作 I²C target 模擬 FV‑1 的 EEPROM（位址 0x50，SCL 約 250 kHz、不可 clock stretching），程式存在 16 MB flash；換程式只需寫入 RAM 槽位再切 S0–S2。24LC32A 位置保留（DNP），A0 已接 GPIO29，可直接切成備案 B。FV‑1 的 SCK/SDA 經 TS5A23157 開關接上匯流排，A0 拉高時 FV‑1 被切離，RP2350 當 master 寫入時硬體上不可能搶線。</li>
       <li><b>面板 USB‑C</b>：韌體（UF2）與程式庫（USB 隨身碟模式拖放 .hex/.bin）。VBUS 經二極體 OR 接到 5V，不會倒灌機箱。</li>
       <li><b>類比</b>：改 ±12V 立體聲 I/O；POT 與 CV 以被動加總、BAT54S 箝位後直接進 FV‑1 POT0–2，不再用 5V PWM。</li>
     </ul>
@@ -197,11 +197,11 @@ footer{border-top:1px solid var(--rule)}
       <thead><tr><th>板 / 子圖</th><th>內容</th></tr></thead>
       <tbody>
         <tr><td class="k">主板 POWER</td><td>Eurorack 2×5、1N5819WS 防反接、L78M05、5V 二極體 OR（機箱 / VBUS）、ADP150AUJZ‑3.3（FV‑1 專用；數位 3.3V 由模組 LDO 提供）</td></tr>
-        <tr><td class="k">主板 FV1</td><td>FV‑1、去耦、REFP/MID、32.768 kHz（CL 12.5 pF）、T0/S0–S2 下拉、CLIP 上拉、S0–S2／T0／CLIP 各串 1k（兩組 3.3V 上電順序不同時限流）、EEPROM I²C 2.2k 上拉 ×2（必焊）、24LC32A（DNP）</td></tr>
+        <tr><td class="k">主板 FV1</td><td>FV‑1、去耦、REFP/MID、32.768 kHz（CL 12.5 pF）、T0/S0–S2 下拉、CLIP 上拉、S0–S2／T0／CLIP 各串 1k（兩組 3.3V 上電順序不同時限流）、EEPROM I²C 2.2k 上拉 ×2（必焊）、24LC32A（DNP）、匯流排隔離開關 TS5A23157（U101，IN 接 EEP_A0）</td></tr>
         <tr><td class="k">主板 AUDIO</td><td>立體聲輸入放大 + 增益微調（回授 33p C0G）、FV‑1 輸入/輸出網路（輸入腳 BAT54S 箝位到 +3.3VA）、輸出放大（DRY/WET 電位器在前板）</td></tr>
         <tr><td class="k">前板 PANEL_IO</td><td>IN/OUT 插孔（輸入 100k 下拉 R24／R25 改不焊：插孔開關已接地或跳接，保持 100k 輸入阻抗）、DRY/WET 雙聯電位器</td></tr>
         <tr><td class="k">前板 CONTROLS</td><td>POT_REF（+12V 經 2.4k ≈ 7.0V）、3 組 POT+CV 加總箝位、PROG CV、TRIG（基極加 1N4148W 反向箝位）、編碼器、按鈕、LED、SPI 顯示器座（旁加 10µ＋100n）</td></tr>
-        <tr><td class="k">前板 MCU</td><td>RP2350B‑MINI‑A 模組（無 PSRAM）、FV_POT0–2 經 4.7k 進 GP40–42、RESET、UART 座、面板 USB‑C（VBUS 1µ）、USBLC6、VBUS 偵測、LCD_SCK／LCD_MOSI 各串 33Ω（R109／R110，源端終端）</td></tr>
+        <tr><td class="k">前板 MCU</td><td>RP2350B‑MINI‑A 模組（無 PSRAM）、FV_POT0–2 經 4.7k 進 GP40–42、RESET、UART 座、面板 USB‑C（VBUS 1µ）、USBLC6、VBUS 偵測、LCD_SCK／LCD_MOSI 各串 33Ω（R109／R110，源端終端）、FV_SDA／FV_SCL 各串 220Ω（R111／R112）、EEP_A0 串 1k（R113）</td></tr>
       </tbody>
     </table></div>
   </div>
@@ -211,13 +211,13 @@ footer{border-top:1px solid var(--rule)}
       <thead><tr><th>GPIO</th><th>功能</th><th>GPIO</th><th>功能</th></tr></thead>
       <tbody>
         <tr><td>0 / 1</td><td>UART TX / RX（除錯）</td><td>14</td><td>TRIG_N</td></tr>
-        <tr><td>2 / 3</td><td>FV‑1 SDA / SCK（PIO I²C target）</td><td>15</td><td>FV‑1 CLIP 輸入</td></tr>
+        <tr><td>2 / 3</td><td>FV‑1 SDA / SCK（PIO I²C target；備案 B 為 I2C1 master；各串 220Ω）</td><td>15</td><td>FV‑1 CLIP 輸入</td></tr>
         <tr><td>6 / 7 / 8</td><td>FV‑1 S0 / S1 / S2</td><td>16 / 17</td><td>CLIP / TRIG LED</td></tr>
         <tr><td>9</td><td>FV‑1 T0</td><td>22 / 23</td><td>顯示器 SCK / MOSI（SPI0）</td></tr>
         <tr><td>10 / 11 / 12</td><td>編碼器 A / B / 按壓</td><td>18 / 21 / 25</td><td>顯示器 DC / CS / RST</td></tr>
         <tr><td>13</td><td>BANK 按鈕</td><td>28</td><td>顯示器背光 PWM</td></tr>
         <tr><td>40 / 41 / 42</td><td>ADC：FV_POT0 / 1 / 2</td><td>27</td><td>面板 USB VBUS 偵測</td></tr>
-        <tr><td>43</td><td>ADC：PROG CV</td><td>29</td><td>24LC32A A0（備案 B）</td></tr>
+        <tr><td>43</td><td>ADC：PROG CV</td><td>29</td><td>24LC32A A0 ＋ 匯流排開關 IN（高 = FV‑1 切離）</td></tr>
         <tr><td>19 / 20 / 24</td><td>不用：PSRAM 片選 / 板上 RGB LED / 板上 VBUS 分壓</td><td>4–5, 26, 30–39</td><td>保留</td></tr>
         <tr><td>44 / 45</td><td>ADC：IN L / IN R 音訊取樣</td><td>46 / 47</td><td>ADC：OUT L / OUT R 音訊取樣</td></tr>
       </tbody>
@@ -320,7 +320,7 @@ footer{border-top:1px solid var(--rule)}
         <li><b>板子</b>：50.2 × 108 mm、雙層（PCB x −1.6 到 48.6；左右各比主板多出 1.6 mm，左邊多出來是為了讓顯示模組左上角的 M2 支柱整個落在板上）。正面朝面板，KiCad 正視圖就是面板正視圖：PCB 座標 = 面板座標 −（1.75, 10.25）。</li>
         <li><b>面板零件（正面）</b>：上下兩排插孔、POT1–3（RV09）一排在 CV1–3 正上方、右欄 SELECT／BANK／DRY/WET／PROG CV、LED 與 USB‑C，都以軸心對準面板座標；顯示器排針 J11 在螢幕下緣（模組排針直接焊進 J11 的孔）。</li>
         <li><b>背面</b>：兩組板間母座<b>一上一下</b>：J14（類比 2×8）橫放在最上方，上排插孔腳下面、顯示模組兩根上緣支柱之間；J15（數位電源 2×7）橫放在顯示模組下緣、J11 排針正上方（y 70.6）。母座的腳會穿到正面，所以兩組座都放在顯示模組底下（模組離前板 6.6 mm），不能放在電位器或插孔本體底下；POT1–3 與下排插孔佔滿了更下面的空間。兩片板靠這兩組座在上下兩端互相固定；最下緣再加兩顆 <b>M3 貼片銅螺母</b>（H3／H4，淘寶「SMT贴片铜螺母」規格 M3×Φ5.5×11＋Φ4×1.5），夾在主板電源座 J1 的左右兩側，承受插拔電源排線的推力與拉力（見主板段落「板間銅柱」）。RP2350B‑MINI‑A 在 J14 下方、顯示器正後方；UART 座在模組下方。0805／SOT‑23 由腳本就近自動擺放。SPI 串阻 R109／R110（33Ω）放在<b>正面</b>、U7 GP22／GP23 的正對面（離腳 1.6 mm）：背面模組左緣已經沒有空位；它們在顯示模組下方，要在裝顯示模組之前手焊。</li>
-        <li><b>佈線</b>：Freerouting 2.6.0（12/13 板間座改成一上一下後整片重佈；同日 SI/PI review 後加 SPI 串阻、再改 13.1H USB‑C 後整片重佈；加 M3 貼片銅螺母 H3／H4 後再重佈），自動佈線後再加 GND 縫合過孔（<code>tools/stitch_gnd.py</code>，5 mm 間距，避開禁止過孔區）把正反兩面鋪銅連成一片，困在小塊鋪銅裡的 GND 焊盤由 <code>stitch_islands.py</code> 補過孔，共 178 個過孔。USB‑C 改 1.0 mm 腳距後不再有 0.15 mm 頸縮，全部線寬 ≥ 0.2 mm（規則仍允許 0.15）。電源 0.4 mm、訊號 0.2 mm，正反兩面 GND 鋪銅。</li>
+        <li><b>佈線</b>：Freerouting 2.6.0（12/13 板間座改成一上一下後整片重佈；同日 SI/PI review 後加 SPI 串阻、再改 13.1H USB‑C 後整片重佈；加 M3 貼片銅螺母 H3／H4 後再重佈；加 FV‑1 匯流排串阻 R111–R113 後再重佈），自動佈線後再加 GND 縫合過孔（<code>tools/stitch_gnd.py</code>，5 mm 間距，避開禁止過孔區）把正反兩面鋪銅連成一片，困在小塊鋪銅裡的 GND 焊盤由 <code>stitch_islands.py</code> 補過孔，共 186 個過孔。USB‑C 改 1.0 mm 腳距後不再有 0.15 mm 頸縮，全部線寬 ≥ 0.2 mm（規則仍允許 0.15）。電源 0.4 mm、訊號 0.2 mm，正反兩面 GND 鋪銅。</li>
         <li><b>位號</b>在組裝層，見 <a href="FV1_Front_assembly.pdf">組裝圖 PDF</a>（第 1 頁正面、第 2 頁背面鏡像）。</li>
         <li><b>支柱孔</b>：顯示模組上緣（排針焊接端的對邊）兩個 M2 孔，H1 (1.5, 17.45)、H2 (31.5, 17.45)，M2 × 6.6 mm 支柱，螺絲頭在背面，周圍 2.2 mm 不走線。前板與主板之間：最下緣 H3 (9.6, 104.3)、H4 (37.2, 104.3) 兩顆 M3 貼片銅螺母（見主板段落「板間銅柱」）。面板固定靠上下 8 個插孔螺帽。</li>
       </ul>
@@ -363,7 +363,7 @@ footer{border-top:1px solid var(--rule)}
             <li>下方：Eurorack 2×5 電源座 J1 <b>置中</b>（本體 x 13.2–33.6），左右兩側是 M3 鍍銅孔 H1（9.6, 104.3）、H2（37.2, 104.3），孔與焊盤接 GND；D1–D4 蕭特基（1N5819WS，SOD‑323）、電解電容；L78M05（DPAK）移到 J1 上方（36, 84）。</li>
           </ul>
         </li>
-        <li><b>佈線</b>：Freerouting 一次全部接通（12/13 重新擺件後整片重佈；SI/PI review 後 FV‑1 去耦電容改為最先擺放，再整片重佈，FV_S2_P 局部重佈；J1 置中、加 M3 螺絲孔 H1／H2、L78M05 移到 J1 上方後整片重佈），含 GND 縫合共 185 個過孔。螺絲孔周圍 3.4 mm 內禁止走線與過孔（螺絲頭底下）。FV‑1 的 C11／C12（100 nF，pin 6／8）離腳約 2.8 mm，GND 端 1.2–2.7 mm 內有過孔。主板新增的 1k 串聯電阻（S0–S2、T0、CLIP）與 FV‑1 輸入箝位 BAT54S 都在 FV‑1 旁。</li>
+        <li><b>佈線</b>：Freerouting 一次全部接通（12/13 重新擺件後整片重佈；SI/PI review 後 FV‑1 去耦電容改為最先擺放，再整片重佈，FV_S2_P 局部重佈；J1 置中、加 M3 螺絲孔 H1／H2、L78M05 移到 J1 上方後整片重佈；加匯流排隔離開關 U101 後再整片重佈），含 GND 縫合共 195 個過孔。螺絲孔周圍 3.4 mm 內禁止走線與過孔（螺絲頭底下）。FV‑1 的 C11／C12（100 nF，pin 6／8）離腳約 2.8 mm，GND 端 1.2–2.7 mm 內有過孔。主板新增的 1k 串聯電阻（S0–S2、T0、CLIP）與 FV‑1 輸入箝位 BAT54S 都在 FV‑1 旁。匯流排開關 U101（TS5A23157）在 24LC32A 與 FV‑1 之間，去耦 C110 緊貼 V+ 腳。</li>
       </ul>
     </div>
     <div>
@@ -496,7 +496,7 @@ footer{border-top:1px solid var(--rule)}
   </div>
   <h3>方案 C 怎麼換程式</h3>
   <p>RP2350 在 RAM 準備 8 個 512‑byte 槽位，FV‑1 讀到的就是這 4 KB。要切到程式庫中任一程式 P：把 P 複製到「目前沒在用」的槽位 k，再把 S0–S2 改成 k，FV‑1 因程式選擇改變而重新讀取。永遠在兩個槽位間交替，S 線一定會變化。T0 開機時被 100k 拉低（用內建 ROM），RP2350 準備好才拉高切到外部程式，所以韌體當機時模組仍會發聲。</p>
-  <p>程式庫格式沿用標準 4 KB bank（SpinASM / SpinCAD 輸出，或 mstratman fv1‑programs 的 .hex），每個 bank 附一個名稱檔供顯示器 顯示三個參數名稱。<b>先做的驗證</b>：Raspberry Pi Pico + FV‑1 模組在麵包板上跑 PIO target，以邏輯分析儀確認沒有 NACK，再定 PCB。不行就裝上預留的 24LC32A，改走下節的備案 B（PCB 不用改）。</p>
+  <p>程式庫格式沿用標準 4 KB bank（SpinASM / SpinCAD 輸出，或 mstratman fv1‑programs 的 .hex），每個 bank 附一個名稱檔供顯示器 顯示三個參數名稱。<b>不做麵包板驗證</b>：PCB 同時具備兩條路，而且備案 B 在硬體上是確定可行的（見下節「匯流排隔離」）。成品板先不焊 24LC32A 試方案 C；PIO 韌體不成功就焊上 24LC32A 改走備案 B，PCB 不用改，也不需要示波器。</p>
   <h3>程式庫容量：16 MB flash 放得下上萬個程式</h3>
   <p>FV‑1 一個程式是 128 指令 × 4 bytes = 512 bytes，8 個一組成為 4 KB 的 bank。RP2350B‑MINI‑A 的 16 MB flash 扣掉韌體（螢幕驅動、字型、圖示、USB 隨身碟模式、程式庫管理，估 1–2 MB），再扣檔案系統與損耗平均的備用區，保守留 <b>12 MB</b> 給程式庫。韌體還沒寫，以下是估算。</p>
   <div class="scroll">
@@ -566,7 +566,42 @@ footer{border-top:1px solid var(--rule)}
       <li>RP2350 當 master 寫入一個 512‑byte 槽位：16 頁 × 5 ms ≈ 80 ms。</li>
       <li>放回 A0，再切 S0–S2 或 T0，讓 FV‑1 重新讀取。</li>
     </ol>
-    <p>FV‑1 只在程式改變時讀記憶體，而改變時機由 RP2350 決定，所以兩邊不會搶匯流排。換程式延遲約 0.1 s，可以接受。</p>
+    <p>FV‑1 只在程式改變時讀記憶體，而改變時機由 RP2350 決定。另外 A0 拉高的同時，U101 會把 FV‑1 從匯流排切開，所以就算 FV‑1 想讀也碰不到線。換程式延遲約 0.1 s，可以接受。</p>
+    <h3>匯流排隔離：不靠猜 FV‑1 的輸出型式</h3>
+    <p>FV‑1 datasheet（SPN1001‑DS‑170829）只寫 SCK、SDA「有內部上拉（典型 3.75 kΩ）」、不用時可以空接，<b>沒有寫是開汲還是推挽</b>。不過 Spin 自己的文件顯示：FV‑1 在線上時，外部裝置照樣可以寫 EEPROM：</p>
+    <ul>
+      <li><b>AN‑0002</b>（Keith Barr，FV‑1 的設計者）：產線用四線接頭直接改寫喇叭裡的 EEPROM，四條線是 GND、存取 EEPROM 的兩條邏輯線，以及一條接到 FV‑1 程式選擇腳的切換線，用來讓 FV‑1 重新載入。這幾條線的上拉電阻放在機器內部。</li>
+      <li><b>SPINAsm 使用手冊</b>：SPN1001 開發板在 FV‑1 裝在板上時寫入 EEPROM，寫完切換 FV‑1 的 INT‑EXT（T0），讓它重新載入。</li>
+    </ul>
+    <p>這兩個例子都是在 FV‑1 接著匯流排的情況下寫 EEPROM，可以推論 FV‑1 閒置時會放開 SCK、SDA。兩份文件也確認，<b>切換 T0 或任一支程式選擇腳都會讓 FV‑1 重新讀 EEPROM</b>，跟 Hagiwo 用 D13 拉 T0 的做法一致。這仍是推論，不是 datasheet 的電氣規格，所以 U101 照樣保留：多一顆零件約 0.3 美元，換來不管哪種輸出型式、不管 FV‑1 何時開始讀，寫入時它都不在線上。</p>
+    <ul>
+      <li><b>U101 TS5A23157（雙路 SPDT，10 Ω）</b>：FV‑1 的 SCK、SDA 接 COM，共用匯流排（24LC32A、2.2k 上拉、到 RP2350 的排線）接 NC，NO 空接。IN1、IN2 都接 EEP_A0：A0 低 → COM 接 NC，FV‑1 在匯流排上（正常讀取、方案 C）；A0 高 → FV‑1 被切離，24LC32A 移到 0x51，RP2350 是匯流排上唯一的 master。A0 有 10k 下拉，RP2350 重置時預設連通。</li>
+      <li><b>方案 C 本來就不會搶線</b>：SCL 只有 FV‑1 在驅動，PIO 只讀 SCL；SDA 在 FV‑1 讀資料時一定要放開（否則連真 EEPROM 都讀不到），PIO 只在 ACK 與資料位元時拉低。</li>
+      <li><b>R111／R112 220 Ω</b>（RP2350 GP2／GP3 與匯流排之間）：防韌體錯誤（例如 PIO 設錯去驅動 SCL）與兩組 3.3V 上電時間不同時經保護二極體倒灌。RP2350 拉低時，匯流排低電位 = 3.3 V × 220 ÷（220 + 約 1.2–1.4k 上拉）≈ 0.45–0.52 V，低於 FV‑1／24LC32A 的 VIL（0.3 × 3.3 = 0.99 V）。<b>不能用 1k</b>：低電位會到約 1.38 V，超過 VIL，I²C 會失效。0 Ω 也可以（同一個 0805 焊墊），只是少了保護。</li>
+      <li><b>R113 1k</b>（GP29 → A0）：A0 只接 CMOS 輸入（24LC32A A0、U101 IN），與 10k 下拉分壓後高電位約 3.0 V，高於 VIH（0.7 × 3.3 = 2.31 V）。</li>
+      <li><b>確定的時序</b>：開機時 T0 低（內建 ROM）→ RP2350 拉高 A0（FV‑1 切離）→ 探測 0x51 → 決定 B 或 C → A0 拉低 → T0 拉高。備案 B 換程式：A0 高 → 寫 16 頁、每頁以 ACK 輪詢等寫完 → 讀回比對 → A0 低 → 切 S0–S2（FV‑1 因此重新載入）。<b>A0 為高的期間不切 S0–S2、T0</b>，否則 FV‑1 會去讀已經被切開的匯流排，讀到的全是 1。</li>
+    </ul>
+    <h3>一套韌體、兩種後端，開機自動偵測</h3>
+    <p>不管方案 C 的韌體能不能做成，PCB 和韌體架構都不用改。焊不焊 24LC32A 只是組裝時的選擇。</p>
+    <ul>
+      <li><b>程式庫完全共用</b>：程式一律存在 16 MB flash，用 USB 隨身碟模式拖放新增、刪除。兩條路都不需要外部燒錄器，在備案 B 裡 RP2350 自己就是燒錄器。</li>
+      <li><b>只有「交程式給 FV‑1」分兩種實作</b>：韌體定義一個槽位介面 <code>load_slot(k, program)</code> + <code>select(k)</code>，底下接 PIO 模擬（寫 RAM 影像）或 EEPROM 寫入（A0 拉高 → 寫 512 bytes → 放回 A0）。<code>select(k)</code> 兩邊都是切 S0–S2。</li>
+      <li><b>開機自動偵測</b>：T0 被 100k 拉低時，FV‑1 跑內建 ROM、不讀外部記憶體。趁這段時間，RP2350 先當 I²C master：把 GPIO29（A0）拉高（U101 同時把 FV‑1 切離匯流排），探測 0x51。有 ACK 就是焊了 24LC32A，走備案 B；沒有 ACK 就啟動 PIO target 模擬 0x50，走方案 C。確定後再拉高 T0。</li>
+      <li><b>8 個槽位當快取</b>（備案 B 用來省寫入次數）：選到的程式如果已經在某個槽位，直接切 S0–S2，不寫 EEPROM；要寫入時覆蓋最久沒用、而且不是目前使用中的槽位。開機時讀回 4 KB 比對程式庫，重建槽位表。</li>
+      <li><b>寫入壽命</b>：24LC32A 每頁約 100 萬次。寫入分散到 7 個非使用中的槽位，加上快取命中不寫，一般使用不會寫壞。</li>
+    </ul>
+    <div class="scroll">
+    <table>
+      <thead><tr><th></th><th>方案 C：模擬 EEPROM</th><th>備案 B：真 EEPROM 當工作區</th></tr></thead>
+      <tbody>
+        <tr><td>偵測條件</td><td>0x51 沒有 ACK</td><td>0x51 有 ACK</td></tr>
+        <tr><td>換程式</td><td>複製到 RAM 槽位，再切 S0–S2</td><td>寫入 EEPROM 槽位（約 80 ms），再切 S0–S2</td></tr>
+        <tr><td>換程式延遲</td><td>幾毫秒</td><td>約 0.1 s；快取命中時幾毫秒</td></tr>
+        <tr><td>零件</td><td>24LC32A 不焊</td><td>焊 24LC32A</td></tr>
+        <tr><td>風險</td><td>PIO I²C 時序（在成品板上試，失敗就改焊 24LC32A）</td><td>寫入壽命（以快取分散）</td></tr>
+      </tbody>
+    </table>
+    </div>
   </div>
 </div>
 </section>
@@ -689,7 +724,7 @@ footer{border-top:1px solid var(--rule)}
 <div class="wrap two">
   <div>
     <h2>上 PCB 前要先確認的七件事</h2>
-    <p class="risk"><b>FV‑1 的 I²C 時序。</b>已知約 250 kHz、不可 clock stretching（見 I²C 時序一節）。剩下要驗證的是 RP2350 PIO target 實作；失敗就焊上 24LC32A 走備案 B，PCB 不用改。</p>
+    <p class="risk"><b>FV‑1 的 I²C 時序。</b>已知約 250 kHz、不可 clock stretching（見 I²C 時序一節）。剩下的是 RP2350 PIO target 韌體，在成品板上試；失敗就焊上 24LC32A 走備案 B（有 U101 隔離，硬體上確定可行），PCB 不用改。</p>
     <p class="risk"><b>CLIP 腳極性。</b>datasheet 未說明是拉高或拉低；本設計接 100k 上拉再進 RP2350，由韌體判讀並驅動 LED，任一極性都可用。</p>
     <p class="risk"><b>垂直 USB‑C 封裝。</b>已改 13.1H 立式貼片款，但封裝尺寸是從賣家截圖讀的：打樣前先買幾顆，用卡尺核對腳距 1.0、排距、外殼腳與定位柱位置。</p>
   </div>
@@ -704,7 +739,7 @@ footer{border-top:1px solid var(--rule)}
 </section>
 
 <footer class="band small mute">
-<div class="wrap">依 Hagiwo「FV‑1 DSP multi‑effect」（2021）研究並重新設計；FV‑1 腳位與建議線路取自 Spin Semiconductor SPN1001 datasheet（2017‑08‑29 版）。軌道內距、零件尺寸為常見值，以實際機箱與零件為準。</div>
+<div class="wrap">依 Hagiwo「FV‑1 DSP multi‑effect」（2021）研究並重新設計；FV‑1 腳位與建議線路取自 Spin Semiconductor SPN1001 datasheet（2017‑08‑29 版）、AN‑0002 與 SPINAsm 使用手冊。軌道內距、零件尺寸為常見值，以實際機箱與零件為準。</div>
 </footer>
 
 <script>
