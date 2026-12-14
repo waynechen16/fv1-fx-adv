@@ -113,15 +113,24 @@ footer{border-top:1px solid var(--rule)}
       <tr><td>DRY/WET</td><td>50k 電位器兩端各串 10k，接 TL072 反相輸出級（100k 半可變）</td><td>—</td><td>雙聯 B50k 線性交叉淡化 → 緩衝 → ×3.3 輸出（3 Vpp → 10 Vpp），~22 kHz 低通</td></tr>
       <tr><td>POT0–2</td><td>Nano D11/D10/D3 Fast PWM → 22k + 0.22µF → FV‑1；POT 與 CV 在程式內相加，<code>map(x,0,1023,0,150)</code></td><td>兩路相加最大 2046，<code>map()</code> 不限幅，PWM 可超過 150 → 超過 FV‑1 的 AVDD+0.5 V 上限</td><td>被動 100k/100k 加總 + BAT54S 箝位到 3.3VA，直接進 POT 腳（10 MΩ 輸入）；RP2350 ADC 只做顯示</td></tr>
       <tr><td>CV 輸入</td><td>1k + BAT43 ×2 箝位到 5V/GND，100k 下拉，10nF → A3/A6/A7</td><td>僅 0–5V</td><td>0–5V 約掃 76% 行程，負電壓可往下拉；PROG CV、TRIG 新增</td></tr>
-      <tr><td>程式選擇</td><td>D7/D6/D5 → 22k/33k 分壓 → S0/S1/S2；D13 → T0</td><td>可用，但 5V 邏輯經分壓</td><td>RP2350 3.3V 直驅，100k 下拉確保開機時為 ROM 程式 0</td></tr>
+      <tr><td>程式選擇</td><td>D7/D6/D5 → 22k/33k 分壓 → S0/S1/S2；D13 → T0；切到 EEPROM bank 時 T0 打一次「高→低→高」強迫 FV‑1 重讀</td><td>可用，但 5V 邏輯經分壓；靠 T0 脈衝才能讓同一 bank 內換 EEPROM 生效</td><td>RP2350 3.3V 直驅，100k 下拉確保開機時為 ROM 程式 0</td></tr>
       <tr><td>EEPROM</td><td>24FC64 ×2，A1/A2 接地，A0 由 D8/D9 經 10k 驅動：哪顆 A0=0 就回應 0x50</td><td>5V 經 10k 灌入 3.3V 晶片的保護二極體；容量只有 16 組，需外部燒錄器</td><td>RP2350 模擬 EEPROM，16 MB 程式庫，USB 拖放更新</td></tr>
       <tr><td>FV‑1 周邊</td><td>REFP 100Ω + 1µF；MID 0.1µF；FC‑135 32.768 kHz + 15pF；T1 接地</td><td>—</td><td>相同，MID 改 10µF + 100n；CLIP 腳接 RP2350 驅動面板 LED</td></tr>
       <tr><td>UI</td><td>SSD1306 0.96″，編碼器（D2/D4），按鈕 D12 換 bank</td><td>—</td><td>SPI 彩色顯示器（建議 2.0″ IPS 240×320），EC11 帶按壓，BANK 按鈕，CLIP / TRIG LED</td></tr>
     </tbody>
   </table>
   </div>
+  <h3>原始碼逐行核對（12/13）</h3>
+  <p>文章內附的 Nano 程式（約 355 行，沒有 SpinASM 檔；EEPROM 裡的效果取自 mstratman fv1‑programs）證實了上表的判讀，另外看到幾點：</p>
+  <ul>
+    <li><b>POT 超壓是真的</b>：<code>POTx = analogRead(旋鈕) + analogRead(CV)</code> 後直接 <code>map(x, 0, 1023, 0, 150)</code>，沒有 <code>constrain()</code>。旋鈕加 CV 超過半程時 PWM 會到 255（5V）。本設計改成被動加總 + 箝位，從硬體上排除。</li>
+    <li><b>換 bank 靠 T0 脈衝</b>：D8/D9 互換兩顆 EEPROM 的 A0 後，D13（T0）打「高→低→高」各 5 ms，讓 FV‑1 重新載入；回到 bank 0 時 T0 拉低改用內建 ROM。本設計改為在兩個 RAM 槽位間交替切 S0–S2，不需要 T0 脈衝。</li>
+    <li><b>名稱寫死在韌體</b>：效果名稱與參數標籤是 PROGMEM 字串表，每個 bank 8 組。換 EEPROM 內容就要重燒 Nano；本設計每個 bank 附名稱檔，跟程式一起拖放更新。</li>
+    <li>D12 的按鈕在程式註解寫成 “external triger”，實際只用來換 bank；編碼器每 4 步換一個程式。</li>
+  </ul>
 </div>
 </section>
+
 
 <section class="band" id="arch" style="background:var(--soft)">
 <div class="wrap">
@@ -480,7 +489,7 @@ footer{border-top:1px solid var(--rule)}
     <tbody>
       <tr><td>A. 延伸 Hagiwo 作法：多顆 24LC32A，A0–A2 由 MCU 選</td><td>最多 8 顆 = 64 組</td><td>即時</td><td>外部燒錄器</td><td>每多 8 組多一顆 IC；仍無法 USB 更新</td></tr>
       <tr><td>B. 大 EEPROM（24FC1025）+ 匯流排開關，MCU 搬 4 KB 進工作 EEPROM</td><td>128 KB = 256 組</td><td>約 0.6 s（128 頁 × 5 ms）</td><td>USB 經 MCU</td><td>每次換 bank 都寫入 EEPROM，壽命約 100 萬次</td></tr>
-      <tr class="pick"><td><b>C. RP2350 當 I²C target 模擬 0x50</b>（採用）</td><td>16 MB flash ≈ 數千組（扣韌體與檔案系統後仍上千 bank）</td><td>FV‑1 讀 512 bytes 的時間</td><td>USB 隨身碟拖放 .hex/.bin</td><td>FV‑1 不容許 clock stretching，RP2350 硬體 I²C target 會拉長時脈，必須改用 PIO（見下節）</td></tr>
+      <tr class="pick"><td><b>C. RP2350 當 I²C target 模擬 0x50</b>（採用）</td><td>16 MB flash ≈ 3,000 bank ≈ 24,000 個程式（扣韌體與檔案系統，見下方「程式庫容量」）</td><td>FV‑1 讀 512 bytes 的時間</td><td>USB 隨身碟拖放 .hex/.bin</td><td>FV‑1 不容許 clock stretching，RP2350 硬體 I²C target 會拉長時脈，必須改用 PIO（見下節）</td></tr>
       <tr><td>D. RP2350 當第二個 master 直接改寫 24LC32A</td><td>同 C</td><td>約 0.6 s</td><td>USB</td><td>雙 master 搶匯流排，FV‑1 不支援仲裁</td></tr>
     </tbody>
   </table>
@@ -488,6 +497,44 @@ footer{border-top:1px solid var(--rule)}
   <h3>方案 C 怎麼換程式</h3>
   <p>RP2350 在 RAM 準備 8 個 512‑byte 槽位，FV‑1 讀到的就是這 4 KB。要切到程式庫中任一程式 P：把 P 複製到「目前沒在用」的槽位 k，再把 S0–S2 改成 k，FV‑1 因程式選擇改變而重新讀取。永遠在兩個槽位間交替，S 線一定會變化。T0 開機時被 100k 拉低（用內建 ROM），RP2350 準備好才拉高切到外部程式，所以韌體當機時模組仍會發聲。</p>
   <p>程式庫格式沿用標準 4 KB bank（SpinASM / SpinCAD 輸出，或 mstratman fv1‑programs 的 .hex），每個 bank 附一個名稱檔供顯示器 顯示三個參數名稱。<b>先做的驗證</b>：Raspberry Pi Pico + FV‑1 模組在麵包板上跑 PIO target，以邏輯分析儀確認沒有 NACK，再定 PCB。不行就裝上預留的 24LC32A，改走下節的備案 B（PCB 不用改）。</p>
+  <h3>程式庫容量：16 MB flash 放得下上萬個程式</h3>
+  <p>FV‑1 一個程式是 128 指令 × 4 bytes = 512 bytes，8 個一組成為 4 KB 的 bank。RP2350B‑MINI‑A 的 16 MB flash 扣掉韌體（螢幕驅動、字型、圖示、USB 隨身碟模式、程式庫管理，估 1–2 MB），再扣檔案系統與損耗平均的備用區，保守留 <b>12 MB</b> 給程式庫。韌體還沒寫，以下是估算。</p>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>存法</th><th>每單位大小</th><th class="n">可存數量</th></tr></thead>
+    <tbody>
+      <tr class="pick"><td><b>轉成二進位存</b>（.bin，建議）</td><td>4 KB／bank（8 個程式）</td><td class="n">約 3,000 bank ≈ 24,000 個程式</td></tr>
+      <tr><td>原樣保留拖進來的 .hex（Intel HEX 是文字，約 2.8 倍大）</td><td>約 11–12 KB／bank</td><td class="n">約 1,000 bank ≈ 8,000 個程式</td></tr>
+      <tr><td>每個程式的名稱與三個參數名稱</td><td>約 64–128 bytes</td><td class="n">可忽略</td></tr>
+      <tr><td>Preset（程式編號＋三個旋鈕＋乾濕比、增益等狀態）</td><td>約 16–32 bytes</td><td class="n">幾十萬組</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <ul>
+    <li><b>USB 拖放時就轉成二進位</b>：容量是保留 .hex 的 3 倍，載入時也不用再解析文字。</li>
+    <li><b>Preset 的限制是寫入壽命，不是容量</b>：flash 每個 4 KB 區塊約可抹寫 10 萬次。Preset 存在有損耗平均的檔案系統（例如 littlefs），而且不要每轉一下旋鈕就寫：停手幾秒後再存，或按儲存才存。</li>
+    <li><b>RAM 不是限制</b>：正在用的程式只佔模擬 EEPROM 的 4 KB；換程式時從 flash 複製 512 bytes 到閒置槽位，幾毫秒完成。520 KB RAM 扣掉 150 KB 畫面緩衝後還很充裕。</li>
+    <li><b>真正要設計的是「怎麼找」</b>：FV‑1 內建 8 個 ROM 程式，加上 mstratman fv1‑programs、SpinCAD 社群等常見來源，總共大約幾百個，16 MB 裝不滿。韌體要先規劃分類資料夾、我的最愛，以及用編碼器快速捲動名稱清單。</li>
+  </ul>
+  <h3>程式從哪裡來：網路上的 FV‑1 效果與轉檔工具</h3>
+  <p>FV‑1 有十幾年的 DIY 踏板社群，免費分享的程式很多。Hagiwo 的 ROM1／ROM2 也是從第一個來源挑的。</p>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>來源</th><th>內容</th></tr></thead>
+    <tbody>
+      <tr class="pick"><td><a href="https://mstratman.github.io/fv1-programs/">mstratman fv1‑programs</a></td><td>最大的社群目錄，上百個程式，各自連到原作者；多數附 .spn 或 .hex</td></tr>
+      <tr><td><a href="https://github.com/audiofab/fv1-programs">audiofab/fv1‑programs</a></td><td>程式集合；同作者有 VS Code 擴充（方塊圖編輯器、bank 編輯器）</td></tr>
+      <tr><td><a href="https://github.com/dgudenius/SpinCAD">SpinCAD Designer</a></td><td>用圖形方塊產生 .spn 的免費 Java 工具，可以自己做效果</td></tr>
+      <tr><td><a href="https://forum.pedalpcb.com/threads/spincad-files.9487/">PedalPCB 論壇 SpinCAD 檔案串</a></td><td>玩家分享的 SpinCAD／.spn 檔</td></tr>
+      <tr><td><a href="https://github.com/ndf-zz/fv1testing">ndf‑zz/fv1testing</a>、<a href="https://github.com/mlennox/fv1experiments">mlennox/fv1experiments</a></td><td>測試程式與入門練習（直通、音量、濾波器）</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <ul>
+    <li><b>格式不一</b>：很多分享是 <code>.spn</code> 原始碼，要先組譯。<a href="https://pypi.org/project/asfv1/">asfv1</a>（Python）可把 .spn 轉成 .bin，<a href="https://github.com/ndf-zz/disfv1">disfv1</a> 可反組譯。韌體的 USB 隨身碟模式只收 .hex／.bin，另附一支電腦端轉檔腳本，把 .spn 組成 bank 並產生名稱檔。</li>
+    <li><b>授權各自不同</b>：自己用沒問題；要放進出貨的預設程式庫，要逐一確認授權並保留作者資訊。</li>
+    <li><b>可參考的同類專案</b>：<a href="https://github.com/hexeguitar/FV-1_devRemote">hexeguitar/FV‑1_devRemote</a> 用 MCU 模擬 EEPROM，跟方案 C 同一路線，寫 PIO target 時可參考它的 I²C 時序處理；<a href="https://github.com/craigyjp/FV-1-programmable-multi-effect">craigyjp/FV‑1‑programmable‑multi‑effect</a> 是另一個可程式化的 FV‑1 多效果。</li>
+  </ul>
 </div>
 </section>
 
